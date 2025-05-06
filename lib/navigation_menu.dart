@@ -1,4 +1,6 @@
 import 'package:flowerapp/pages/cart_page.dart';
+import 'package:flowerapp/pages/favorites_screen.dart';
+// import 'package:flowerapp/pages/favorites_screen.dart';
 import 'package:flowerapp/pages/home_page.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
@@ -34,5 +36,5 @@ class NavigationMenu extends StatelessWidget {
 class NavigationController extends GetxController{
   final Rx<int> selectedIndex=0.obs;
 
-  final screens = [const HomePage() , Container(color: Colors.orange) ,const CartPage(),Container(color: Colors.blue)];
+  final screens = [const HomeScreen() ,const FavoriteScreen() ,const CartPage(),Container(color: Colors.blue)];
 }
