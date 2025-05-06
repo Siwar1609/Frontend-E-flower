@@ -20,15 +20,17 @@ class _FavouriteState extends State<FavoriteScreen> {
 
     // Charger les favoris de l'utilisateur connecté
     Future.delayed(Duration.zero, () {
-      final provider = FavoriteProvider.of(context);
+
+      final provider = FavoriteProvider.of(context, listen: false);
       final userId = FirebaseAuth.instance.currentUser!.uid; 
       provider.loadFavorites(userId); 
+      
     });
   }
 
   Widget build(BuildContext context) {
 
-    final provider = FavoriteProvider.of(context);
+    final provider = FavoriteProvider.of(context, listen: false);
     final finalList = provider.favorites;
 
     return Scaffold(
