@@ -1,245 +1,205 @@
-import 'package:flowerapp/models/bouqet.dart';
-import 'package:flowerapp/models/flower.dart';
+import 'package:flowerapp/constants.dart';
+import 'package:flowerapp/models/bouquet.dart';
+import 'package:flowerapp/pages/flowertDetails.dart';
 import 'package:flowerapp/services/firestore_service.dart';
+import 'package:flowerapp/widgets/bouquet_card.dart';
 import 'package:flutter/material.dart';
-// import 'package:mobileapp/pages/bouquet_details_screen.dart';
-import 'package:provider/provider.dart';
+import 'package:google_fonts/google_fonts.dart';
 
-class HomePage extends StatefulWidget {
-  const HomePage({super.key});
+class HomeScreen extends StatefulWidget {
+  const HomeScreen({Key? key}) : super(key: key);
+
+  static const String id = 'HomeScreen';
 
   @override
-  State<HomePage> createState() => _HomePageState();
+  State<HomeScreen> createState() => _HomeScreenState();
 }
 
-class _HomePageState extends State<HomePage>
-    with SingleTickerProviderStateMixin {
-  late TabController _tabController;
+class _HomeScreenState extends State<HomeScreen> {
+  int selected = 0;
+  late FirestoreService _firestoreService;
 
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: 2, vsync: this);
-  }
-
-  @override
-  void dispose() {
-    _tabController.dispose();
-    super.dispose();
+    _firestoreService = FirestoreService();
   }
 
   @override
   Widget build(BuildContext context) {
-    final firestoreService = Provider.of<FirestoreService>(context);
-
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text("let's find your Flowers!"),
-        bottom: TabBar(
-          controller: _tabController,
-          tabs: const [Tab(text: 'Bouquets'), Tab(text: 'Fleurs')],
-        ),
-      ),
-      body: TabBarView(
-        controller: _tabController,
-        children: [
-          // Onglet Bouquets
-          StreamBuilder<List<Bouquet>>(
-            stream: firestoreService.getBouquets(),
-            builder: (context, snapshot) {
-              if (snapshot.hasError) {
-                return Center(child: Text('Error: ${snapshot.error}'));
-              }
-              if (!snapshot.hasData) {
-                return const Center(child: CircularProgressIndicator());
-              }
-              return _buildBouquetList(snapshot.data!);
-            },
-          ),
-          // Onglet Fleurs
-          StreamBuilder<List<Flower>>(
-            stream: firestoreService.getFlowers(),
-            builder: (context, snapshot) {
-              if (snapshot.hasError) {
-                return Center(child: Text('Error: ${snapshot.error}'));
-              }
-              if (!snapshot.hasData) {
-                return const Center(child: CircularProgressIndicator());
-              }
-              return _buildFlowerList(snapshot.data!);
-            },
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildBouquetList(List<Bouquet> bouquets) {
-    return GridView.builder(
-      padding: const EdgeInsets.all(16),
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 2,
-        crossAxisSpacing: 16,
-        mainAxisSpacing: 16,
-        childAspectRatio: 0.7,
-      ),
-      itemCount: bouquets.length,
-      itemBuilder: (context, index) {
-        return _buildBouquetCard(bouquets[index]);
-      },
-    );
-  }
-
-  Widget _buildFlowerList(List<Flower> flowers) {
-    return GridView.builder(
-      padding: const EdgeInsets.all(16),
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 2,
-        crossAxisSpacing: 16,
-        mainAxisSpacing: 16,
-        childAspectRatio: 0.7,
-      ),
-      itemCount: flowers.length,
-      itemBuilder: (context, index) {
-        return _buildFlowerCard(flowers[index]);
-      },
-    );
-  }
-
-  Widget _buildBouquetCard(Bouquet bouquet) {
-    return Card(
-      elevation: 0,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(20),
-        side: BorderSide(
-          color: const Color.fromARGB(21, 102, 96, 86),
-          width: 1.5,
-        ),
-      ),
-      margin: EdgeInsets.zero,
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(20),
-        onTap: () {
-          // à completer
-          // Action au clic pour afficher les details de bouquet about ...
-          // Navigator.push(
-          //   context,
-          //   MaterialPageRoute(
-          //     builder: (context) => BouquetDetails(bouquet: bouquet),
-          //   ),
-          // );
-        },
+    return SafeArea(
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 20.0),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Section Image
-            Stack(
-              children: [
-                Container(
-                  height: 180,
-                  color: Colors.grey.shade50,
-                  child:
-                      bouquet.assetImagePath != null
-                          ? Image.asset(
-                            bouquet.assetImagePath!,
-                            width: double.infinity,
-                            fit: BoxFit.cover,
-                            errorBuilder: (_, __, ___) => _buildPlaceholder(),
-                          )
-                          : _buildPlaceholder(),
-                ),
-                Positioned(
-                  top: 12,
-                  right: 12,
-                  child: IconButton(
-                    icon: Icon(
-                      Icons.favorite_border,
-                      color: Colors.white,
-                      size: 24,
+            Flexible(
+              flex: 5,
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.spaceAround,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 10.0),
+                    child: SizedBox(
+                      width: MediaQuery.of(context).size.width * 0.7,
+                      child: Text(
+                        'Let\'s find your perfect bouquet!',
+                        textAlign: TextAlign.start,
+                        style: GoogleFonts.poppins(
+                          color: kDarkGreenColor,
+                          fontSize: 32.0,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
                     ),
-                    onPressed: () {
-                      // Ajout aux favoris
+                  ),
+                  TextField(
+                    style: TextStyle(color: kDarkGreenColor),
+                    cursorColor: kDarkGreenColor,
+                    decoration: InputDecoration(
+                      filled: true,
+                      fillColor: kGinColor,
+                      hintText: 'Search Bouquet',
+                      hintStyle: TextStyle(color: kGreyColor),
+                      prefixIcon: Icon(
+                        Icons.search,
+                        color: kDarkGreenColor,
+                        size: 26.0,
+                      ),
+                      suffixIcon: IconButton(
+                        icon: const Icon(Icons.mic),
+                        color: kDarkGreenColor,
+                        iconSize: 26.0,
+                        splashRadius: 20.0,
+                        onPressed: () {},
+                      ),
+                      border: OutlineInputBorder(
+                        borderSide: BorderSide(color: kGinColor),
+                        borderRadius: BorderRadius.circular(15.0),
+                      ),
+                      enabledBorder: OutlineInputBorder(
+                        borderSide: BorderSide(color: kGinColor),
+                        borderRadius: BorderRadius.circular(15.0),
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderSide: BorderSide(color: kGinColor),
+                        borderRadius: BorderRadius.circular(15.0),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 4.0),
+                  CategorySelector(
+                    selected: selected,
+                    categories: const [
+                      'Recommended',
+                      'Top',
+                      'Wedding',
+                      'Birthday'
+                    ],
+                    onTap: (index) {
+                      setState(() {
+                        selected = index;
+                      });
                     },
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
-
-            // Section Informations (flexible pour éviter overflow)
             Expanded(
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      bouquet.type.toUpperCase(),
-                      style: TextStyle(
-                        color: Colors.grey.shade500,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w500,
-                        letterSpacing: 0.5,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      bouquet.name,
-                      style: TextStyle(
-                        fontWeight: FontWeight.w600,
-                        fontSize: 18,
-                        height: 1.3,
-                      ),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    const SizedBox(height: 8),
-                    Row(
-                      children: [
-                        Icon(Icons.star, color: Colors.amber, size: 16),
-                        Text(' ${bouquet.stars.toStringAsFixed(1)}'),
-                        const SizedBox(width: 8),
-                      ],
-                    ),
-                    const Spacer(),
-                    Row(
-                      children: [
-                        Text(
-                          '${bouquet.price.toStringAsFixed(2)}€',
-                          style: TextStyle(
-                            fontWeight: FontWeight.bold,
-                            fontSize: 18,
-                            color: Colors.black87,
-                          ),
-                        ),
-                        const Spacer(),
-                        InkWell(
-                          onTap: () {
-                            // Action pour voir les détails
-                          },
-                          child: Container(
-                            padding: EdgeInsets.symmetric(
-                              horizontal: 16,
-                              vertical: 8,
-                            ),
-                            decoration: BoxDecoration(
-                              color: const Color.fromARGB(211, 65, 58, 39),
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                            child: Text(
-                              'View details',
-                              style: TextStyle(
-                                color: Colors.white,
-                                fontSize: 14,
-                                fontWeight: FontWeight.w500,
+              flex: 9,
+              child: StreamBuilder<List<Bouquet>>(
+                stream: _firestoreService.getBouquets(),
+                builder: (context, snapshot) {
+                  if (snapshot.hasError) {
+                    return Center(child: Text('Error: ${snapshot.error}'));
+                  }
+
+                  if (!snapshot.hasData) {
+                    return const Center(child: CircularProgressIndicator());
+                  }
+
+                  final bouquets = snapshot.data!;
+                  final recommended = bouquets.take(5).toList();
+                  final viewed = bouquets
+                      .where((b) => b.stars >= 4)
+                      .take(5)
+                      .toList();
+
+                  return CustomScrollView(
+                    slivers: [
+                      SliverFillRemaining(
+                        hasScrollBody: false,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Container(
+                              height: 290.0,
+                              alignment: Alignment.bottomCenter,
+                              child: SizedBox(
+                                height: 220.0,
+                                child: ListView.separated(
+                                  clipBehavior: Clip.none,
+                                  scrollDirection: Axis.horizontal,
+                                  shrinkWrap: true,
+                                  itemCount: recommended.length,
+                                  separatorBuilder: (context, index) {
+                                    return const SizedBox(width: 20.0);
+                                  },
+                                  itemBuilder: (context, index) {
+                                    final bouquet = recommended[index];
+                                    return BouquetCard(
+                                      bouquet: bouquet, // Ajoutez ceci
+                                      onTap: () {
+                                        Navigator.push(
+                                          context,
+                                          MaterialPageRoute(
+                                            builder: (context) => FlowerDetails(bouquet: bouquet),
+                                          ),
+                                        );
+                                      },
+                                    );
+                                  },
+                                ),
                               ),
                             ),
-                          ),
+                            Padding(
+                              padding: const EdgeInsets.only(top: 20.0, bottom: 16.0),
+                              child: Text(
+                                'Highly Rated',
+                                style: TextStyle(
+                                  color: kDarkGreenColor,
+                                  fontSize: 16.0,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ),
+                            SizedBox(
+                              height: 60.0,
+                              child: ListView.separated(
+                                itemCount: viewed.length,
+                                clipBehavior: Clip.none,
+                                scrollDirection: Axis.horizontal,
+                                itemBuilder: (context, index) {
+                                  final bouquet = viewed[index];
+                                  return RecentlyViewedCard(
+                                    plantName: bouquet.name,
+                                    plantInfo: "${bouquet.type} • ${bouquet.height}",
+                                    image: bouquet.assetImagePath != null 
+                                        ? AssetImage(bouquet.assetImagePath!)
+                                        : const AssetImage('assets/placeholder.png'),
+                                  );
+                                },
+                                separatorBuilder: (context, index) {
+                                  return const SizedBox(width: 20.0);
+                                },
+                              ),
+                            ),
+                          ],
                         ),
-                      ],
-                    ),
-                  ],
-                ),
+                      ),
+                    ],
+                  );
+                },
               ),
             ),
           ],
@@ -247,77 +207,109 @@ class _HomePageState extends State<HomePage>
       ),
     );
   }
+}
+class RecentlyViewedCard extends StatelessWidget {
+  const RecentlyViewedCard({
+    required this.plantName,
+    required this.plantInfo,
+    required this.image,
+    Key? key,
+  }) : super(key: key);
 
-  Widget _buildPlaceholder() {
-    return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(
-            Icons.image_not_supported,
-            color: Colors.grey.shade300,
-            size: 48,
+  final String plantName;
+  final String plantInfo;
+  final ImageProvider<Object> image;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Container(
+          width: 60.0,
+          height: 60.0,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            image: DecorationImage(
+              image: image,
+              fit: BoxFit.cover,
+            ),
+            borderRadius: BorderRadius.circular(10.0),
           ),
-          Text('No image', style: TextStyle(color: Colors.grey.shade400)),
-        ],
-      ),
+        ),
+        const SizedBox(width: 24.0),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+          children: [
+            Text(
+              plantName,
+              style: GoogleFonts.poppins(
+                color: kDarkGreenColor,
+                fontSize: 16.0,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+            Text(
+              plantInfo,
+              style: GoogleFonts.poppins(
+                color: kGreyColor,
+              ),
+            )
+          ],
+        ),
+      ],
     );
   }
+}
 
-  Widget _buildFlowerCard(Flower flower) {
-    return Card(
-      elevation: 4,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+
+class CategorySelector extends StatelessWidget {
+  const CategorySelector({
+    Key? key,
+    required this.selected,
+    required this.categories,
+    required this.onTap,
+  }) : super(key: key);
+
+  final int selected;
+  final List<String> categories;
+  final Function(int) onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: 34.0,
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceAround,
         children: [
-          Expanded(
-            child: ClipRRect(
-              borderRadius: const BorderRadius.vertical(
-                top: Radius.circular(12),
+          for (int i = 0; i < categories.length; i++)
+            AnimatedContainer(
+              duration: const Duration(milliseconds: 120),
+              padding: EdgeInsets.symmetric(
+                vertical: selected == i ? 8.0 : 0.0,
+                horizontal: selected == i ? 12.0 : 0.0,
               ),
-              child: Image.network(
-                flower.imageUrl,
-                width: double.infinity,
-                fit: BoxFit.cover,
-                errorBuilder: (_, __, ___) => const Icon(Icons.error),
+              decoration: BoxDecoration(
+                color: selected == i ? kGinColor : Colors.transparent,
+                borderRadius: BorderRadius.circular(16.0),
               ),
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.all(12),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  flower.name,
-                  style: const TextStyle(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 16,
+              child: GestureDetector(
+                onTap: () {
+                  onTap(i);
+                },
+                child: Align(
+                  child: Text(
+                    categories[i],
+                    style: TextStyle(
+                      color: selected == i ? kDarkGreenColor : kGreyColor,
+                      fontWeight: FontWeight.w500,
+                      fontSize: 15.0,
+                    ),
                   ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
                 ),
-                const SizedBox(height: 8),
-                Row(
-                  children: [
-                    Text(
-                      '${flower.price}€',
-                      style: const TextStyle(
-                        fontWeight: FontWeight.bold,
-                        fontSize: 16,
-                      ),
-                    ),
-                    const Spacer(),
-                    Text(
-                      '${flower.height} • ${flower.width}',
-                      style: TextStyle(color: Colors.grey[600], fontSize: 12),
-                    ),
-                  ],
-                ),
-              ],
+              ),
             ),
-          ),
         ],
       ),
     );
