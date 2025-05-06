@@ -1,5 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:flowerapp/models/bouqet.dart';
+import 'package:flowerapp/models/bouquet.dart';
 import 'package:flowerapp/models/flower.dart';
 
 
@@ -17,4 +17,5 @@ class FirestoreService {
     return _db.collection('Fleur').snapshots().map((snapshot) =>
         snapshot.docs.map((doc) => Flower.fromFirestore(doc)).toList());
   }
+  
 }

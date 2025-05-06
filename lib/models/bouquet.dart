@@ -11,6 +11,9 @@ class Bouquet {
   final String humidity;
   final double stars;
   final String width;
+  late final bool isFavorite; // Nouveau champ
+  final int quantity;
+  
 
   Bouquet({
     required this.id,
@@ -22,6 +25,9 @@ class Bouquet {
     required this.humidity,
     required this.stars,
     required this.width,
+    this.isFavorite = false, // Valeur par défaut
+    required this.quantity,
+
   });
 
   factory Bouquet.fromFirestore(DocumentSnapshot doc) {
@@ -36,8 +42,39 @@ class Bouquet {
       humidity: data['humidity'] ?? '',
       stars: (data['stars'] ?? 0).toDouble(),
       width: data['width'] ?? '',
+      isFavorite: data['isFavorite'] ?? false, // Ajouté
+      quantity: int.tryParse(data['quantity']?.toString() ?? '') ?? 0,
+
+
+
     );
   }
+
+  // Implémentation de '==' et 'hashCode' pour éviter les doublons
+  @override
+  bool operator ==(Object other) {
+    return other is Bouquet && other.id == id;  // Compare par ID
+  }
+
+  @override
+  int get hashCode => id.hashCode;  // Utilise l'ID comme base de hash
+
+
+  Map<String, dynamic> toJson() {
+  return {
+    'BouquetName': name,
+    'BouquetPrice': price,
+    'BouquetType': type,
+    'assetImagePath': assetImagePath,
+    'height': height,
+    'humidity': humidity,
+    'stars': stars,
+    'width': width,
+    'isFavorite': isFavorite,
+    'quantity': quantity,
+  };
+}
+
   // Méthode pour obtenir l'image à afficher
   Widget get displayImage {
     if (assetImagePath != null) {
@@ -49,4 +86,5 @@ class Bouquet {
       );
     }
   }
-}
+} 
+ 
