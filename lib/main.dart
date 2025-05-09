@@ -4,6 +4,8 @@ import 'package:flowerapp/auth/register.dart';
 import 'package:flowerapp/firebase_options.dart';
 import 'package:flowerapp/navigation_menu.dart';
 import 'package:flowerapp/pages/home_page.dart';
+import 'package:flowerapp/pages/user_profile_page.dart';
+import 'package:flowerapp/provider/cart_provider.dart';
 import 'package:flowerapp/provider/favorite_provider.dart';
 import 'package:flowerapp/services/firestore_service.dart';
 import 'package:flowerapp/splash_screen.dart';
@@ -23,7 +25,8 @@ void main() async {
     MultiProvider(
       providers: [
         Provider(create: (_) => FirestoreService()),
-        ChangeNotifierProvider(create: (_)=>FavoriteProvider())
+        ChangeNotifierProvider(create: (_)=>FavoriteProvider()),
+        ChangeNotifierProvider(create: (_)=>CartProvider())
       ],
       child: const MyApp(),
     ),
@@ -54,6 +57,8 @@ class _MyAppState extends State<MyApp> {
         '/register': (context) => const RegisterScreen(),
         '/home': (context) => const HomeScreen(),
         '/navigation': (context) => const NavigationMenu(),
+        '/profile': (context) => const UserProfilePage(),
+
 
       },
     );

@@ -92,9 +92,9 @@ class _HomeScreenState extends State<HomeScreen> {
                     selected: selected,
                     categories: const [
                       'Recommended',
-                      'Top',
                       'Wedding',
-                      'Birthday'
+                      'Birthday',
+                      'Graduation'
                     ],
                     onTap: (index) {
                       setState(() {
@@ -119,11 +119,53 @@ class _HomeScreenState extends State<HomeScreen> {
                   }
 
                   final bouquets = snapshot.data!;
-                  final recommended = bouquets.take(5).toList();
-                  final viewed = bouquets
-                      .where((b) => b.stars >= 4)
-                      .take(5)
+                  
+                  // Filtres selon les critères
+                  final recommended = bouquets
+                      .where((b) => b.stars > 4.3)
                       .toList();
+                  
+                  final highlyRated = bouquets
+                      .where((b) => b.stars > 4.5)
+                      .toList();
+                  
+                  final wedding = bouquets
+                      .where((b) => b.categorie.toLowerCase() == 'wedding')
+                      .toList();
+                  
+                  final birthday = bouquets
+                      .where((b) => b.categorie.toLowerCase() == 'birthday')
+                      .toList();
+                  
+                  final graduation = bouquets
+                      .where((b) => b.categorie.toLowerCase() == 'graduation')
+                      .toList();
+
+                  // Sélection des bouquets selon l'onglet choisi
+                  List<Bouquet> selectedBouquets = [];
+                  String sectionTitle = '';
+                  
+                  switch (selected) {
+                    case 0: // Recommended
+                      selectedBouquets = recommended;
+                      sectionTitle = 'Recommended bouquet';
+                      break;
+                    case 1: // Wedding
+                      selectedBouquets = wedding;
+                      sectionTitle = 'Wedding Bouquets';
+                      break;
+                    case 2: // Birthday
+                      selectedBouquets = birthday;
+                      sectionTitle = 'Birthday Bouquets';
+                      break;
+                    case 3: // Graduation
+                      selectedBouquets = graduation;
+                      sectionTitle = 'Graduation Bouquets';
+                      break;
+                    default:
+                      selectedBouquets = recommended;
+                      sectionTitle = 'Recommended Bouquets';
+                  }
 
                   return CustomScrollView(
                     slivers: [
@@ -132,6 +174,17 @@ class _HomeScreenState extends State<HomeScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
+                            Padding(
+                              padding: const EdgeInsets.only(top: 20.0, bottom: 16.0),
+                              child: Text(
+                                sectionTitle,
+                                style: TextStyle(
+                                  color: kDarkGreenColor,
+                                  fontSize: 16.0,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ),
                             Container(
                               height: 290.0,
                               alignment: Alignment.bottomCenter,
@@ -141,14 +194,14 @@ class _HomeScreenState extends State<HomeScreen> {
                                   clipBehavior: Clip.none,
                                   scrollDirection: Axis.horizontal,
                                   shrinkWrap: true,
-                                  itemCount: recommended.length,
+                                  itemCount: selectedBouquets.length,
                                   separatorBuilder: (context, index) {
                                     return const SizedBox(width: 20.0);
                                   },
                                   itemBuilder: (context, index) {
-                                    final bouquet = recommended[index];
+                                    final bouquet = selectedBouquets[index];
                                     return BouquetCard(
-                                      bouquet: bouquet, // Ajoutez ceci
+                                      bouquet: bouquet,
                                       onTap: () {
                                         Navigator.push(
                                           context,
@@ -165,7 +218,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             Padding(
                               padding: const EdgeInsets.only(top: 20.0, bottom: 16.0),
                               child: Text(
-                                'Highly Rated',
+                                'Top Picks',
                                 style: TextStyle(
                                   color: kDarkGreenColor,
                                   fontSize: 16.0,
@@ -176,14 +229,14 @@ class _HomeScreenState extends State<HomeScreen> {
                             SizedBox(
                               height: 60.0,
                               child: ListView.separated(
-                                itemCount: viewed.length,
+                                itemCount: highlyRated.length,
                                 clipBehavior: Clip.none,
                                 scrollDirection: Axis.horizontal,
                                 itemBuilder: (context, index) {
-                                  final bouquet = viewed[index];
+                                  final bouquet = highlyRated[index];
                                   return RecentlyViewedCard(
                                     plantName: bouquet.name,
-                                    plantInfo: "${bouquet.type} • ${bouquet.height}",
+                                    plantInfo: "${bouquet.categorie} • ${bouquet.height}",
                                     image: bouquet.assetImagePath != null 
                                         ? AssetImage(bouquet.assetImagePath!)
                                         : const AssetImage('assets/placeholder.png'),
@@ -208,13 +261,14 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 }
+
 class RecentlyViewedCard extends StatelessWidget {
   const RecentlyViewedCard({
     required this.plantName,
     required this.plantInfo,
     required this.image,
-    Key? key,
-  }) : super(key: key);
+    super.key,
+  });
 
   final String plantName;
   final String plantInfo;
@@ -263,14 +317,13 @@ class RecentlyViewedCard extends StatelessWidget {
   }
 }
 
-
 class CategorySelector extends StatelessWidget {
   const CategorySelector({
-    Key? key,
+    super.key,
     required this.selected,
     required this.categories,
     required this.onTap,
-  }) : super(key: key);
+  });
 
   final int selected;
   final List<String> categories;

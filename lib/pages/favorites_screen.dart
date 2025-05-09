@@ -95,7 +95,7 @@ class _FavouriteState extends State<FavoriteScreen> {
                                 ),
                                 SizedBox(height: 5),
                                 Text(
-                                  favoriteItems.type,
+                                  favoriteItems.categorie,
                                   style: TextStyle(
                                     fontWeight: FontWeight.bold,
                                     color: Colors.grey.shade400,

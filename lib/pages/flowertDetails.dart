@@ -1,7 +1,10 @@
-import 'package:flowerapp/constants.dart';
-import 'package:flowerapp/models/bouquet.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:provider/provider.dart';
+import 'package:flowerapp/constants.dart';
+import 'package:flowerapp/models/bouquet.dart';
+import 'package:flowerapp/pages/cart_page.dart';
+import 'package:flowerapp/provider/cart_provider.dart';
 
 class FlowerDetails extends StatefulWidget {
   const FlowerDetails({required this.bouquet, Key? key}) : super(key: key);
@@ -13,8 +16,42 @@ class FlowerDetails extends StatefulWidget {
 }
 
 class _FlowerDetailsState extends State<FlowerDetails> {
-  bool favorite = false;
+  late Bouquet currentBouquet;
   int quantity = 1;
+
+  @override
+  void initState() {
+    super.initState();
+    currentBouquet = widget.bouquet;
+  }
+
+  void _toggleFavorite() {
+    setState(() {
+      currentBouquet = currentBouquet.copyWith(
+        isFavorite: !currentBouquet.isFavorite,
+      );
+    });
+  }
+
+  void _navigateToCart() {
+    final cart = Provider.of<CartProvider>(context, listen: false);
+    final bouquetWithQuantity = currentBouquet.copyWith(quantity: quantity);
+
+    cart.addItem(bouquetWithQuantity);
+
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (context) => const CartPage()),
+    );
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text('${currentBouquet.name} ajouté au panier'),
+        duration: const Duration(seconds: 2),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -45,13 +82,9 @@ class _FlowerDetailsState extends State<FlowerDetails> {
               backgroundColor: kDarkGreenColor,
               radius: 20.0,
               child: IconButton(
-                onPressed: () {
-                  setState(() {
-                    widget.bouquet.isFavorite = !widget.bouquet.isFavorite;
-                  });
-                },
+                onPressed: _toggleFavorite,
                 icon: Icon(
-                  widget.bouquet.isFavorite
+                  currentBouquet.isFavorite
                       ? Icons.favorite_rounded
                       : Icons.favorite_border_rounded,
                   color: Colors.white,
@@ -70,8 +103,8 @@ class _FlowerDetailsState extends State<FlowerDetails> {
             color: kSpiritedGreen,
             padding: const EdgeInsets.only(top: 40.0),
             child: Hero(
-              tag: widget.bouquet.name,
-              child: widget.bouquet.displayImage, // Utilisation de la méthode displayImage de Bouquet
+              tag: currentBouquet.name,
+              child: currentBouquet.displayImage,
             ),
           ),
           Container(
@@ -85,8 +118,10 @@ class _FlowerDetailsState extends State<FlowerDetails> {
                   topRight: Radius.circular(40.0),
                 ),
               ),
-              padding:
-                  const EdgeInsets.symmetric(vertical: 24.0, horizontal: 20.0),
+              padding: const EdgeInsets.symmetric(
+                vertical: 24.0,
+                horizontal: 20.0,
+              ),
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.spaceAround,
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -98,7 +133,7 @@ class _FlowerDetailsState extends State<FlowerDetails> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            widget.bouquet.name, // Changé de plantName à name
+                            currentBouquet.name,
                             textAlign: TextAlign.start,
                             style: GoogleFonts.poppins(
                               fontSize: 28.0,
@@ -110,7 +145,7 @@ class _FlowerDetailsState extends State<FlowerDetails> {
                           Row(
                             children: [
                               Text(
-                                '${(widget.bouquet.price * quantity).toStringAsFixed(2)}DT',
+                                '${(currentBouquet.price * quantity).toStringAsFixed(2)}DT',
                                 style: TextStyle(
                                   color: Colors.green.shade600,
                                   fontSize: 18.0,
@@ -119,10 +154,10 @@ class _FlowerDetailsState extends State<FlowerDetails> {
                               ),
                               const SizedBox(width: 6.0),
                               StarRating(
-                                stars: widget.bouquet.stars,
+                                stars: currentBouquet.stars,
                                 size: 16.0,
                                 onChanged: (value) {},
-                              )
+                              ),
                             ],
                           ),
                         ],
@@ -153,13 +188,13 @@ class _FlowerDetailsState extends State<FlowerDetails> {
                           ),
                         ),
                         Padding(
-                          padding:
-                              const EdgeInsets.only(top: 10.0, bottom: 20.0),
+                          padding: const EdgeInsets.only(
+                            top: 10.0,
+                            bottom: 20.0,
+                          ),
                           child: Text(
-                            'Ce bouquet ${widget.bouquet.name} est de type ${widget.bouquet.type}. Il apportera une touche d\'élégance et de fraîcheur à votre intérieur.', // Description adaptée
-                            style: GoogleFonts.poppins(
-                              color: kDarkGreenColor,
-                            ),
+                            'Ce bouquet ${currentBouquet.name} est de type ${currentBouquet.categorie}. Il apportera une touche d\'élégance et de fraîcheur à votre intérieur.',
+                            style: GoogleFonts.poppins(color: kDarkGreenColor),
                           ),
                         ),
                         SingleChildScrollView(
@@ -170,17 +205,17 @@ class _FlowerDetailsState extends State<FlowerDetails> {
                             children: [
                               PlantMetricsWidget(
                                 title: 'Height',
-                                value: widget.bouquet.height, // Accès direct à height
+                                value: currentBouquet.height,
                                 icon: Icons.height,
                               ),
                               PlantMetricsWidget(
                                 title: 'Humidity',
-                                value: widget.bouquet.humidity, // Accès direct à humidity
+                                value: currentBouquet.humidity,
                                 icon: Icons.water_drop_outlined,
                               ),
                               PlantMetricsWidget(
                                 title: 'Width',
-                                value: widget.bouquet.width, // Accès direct à width
+                                value: currentBouquet.width,
                                 icon: Icons.width_full_outlined,
                               ),
                             ],
@@ -204,14 +239,21 @@ class _FlowerDetailsState extends State<FlowerDetails> {
                               color: kDarkGreenColor,
                               size: 28.0,
                             ),
-                            onPressed: () {},
+                            onPressed: () {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (context) => const CartPage(),
+                                ),
+                              );
+                            },
                           ),
                         ),
                       ),
                       Expanded(
                         child: ElevatedButton(
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: kDarkGreenColor,
+                            backgroundColor: kSpiritedGreen,
                             elevation: 20.0,
                             textStyle: GoogleFonts.poppins(
                               fontSize: 15.0,
@@ -222,20 +264,24 @@ class _FlowerDetailsState extends State<FlowerDetails> {
                             ),
                             padding: const EdgeInsets.symmetric(vertical: 12.0),
                           ),
+                          onPressed: _navigateToCart,
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: const [
                               Icon(
                                 Icons.shopping_bag_outlined,
                                 size: 24.0,
+                                color: Colors.black,
                               ),
                               SizedBox(width: 10.0),
                               Text(
                                 'BUY NOW',
+                                style: TextStyle(
+                                  color: const Color(0xFF184A2C),
+                                ),
                               ),
                             ],
                           ),
-                          onPressed: () {},
                         ),
                       ),
                     ],
@@ -250,7 +296,6 @@ class _FlowerDetailsState extends State<FlowerDetails> {
   }
 }
 
-// Les classes PlantMetricsWidget, QuantitySelector et StarRating restent inchangées
 class PlantMetricsWidget extends StatelessWidget {
   const PlantMetricsWidget({
     required this.title,
@@ -273,11 +318,7 @@ class PlantMetricsWidget extends StatelessWidget {
           CircleAvatar(
             backgroundColor: kDarkGreenColor,
             radius: 28.0,
-            child: Icon(
-              icon,
-              color: Colors.white,
-              size: 35.0,
-            ),
+            child: Icon(icon, color: Colors.white, size: 35.0),
           ),
           const SizedBox(width: 12.0),
           Column(
@@ -354,23 +395,17 @@ class _QuantitySelectorState extends State<QuantitySelector> {
               onTap: () {
                 setState(() {
                   widget.onChanged(
-                      quantity != widget.min ? --quantity : widget.min);
+                    quantity != widget.min ? --quantity : widget.min,
+                  );
                 });
               },
-              child: const Icon(
-                Icons.remove,
-                color: Colors.white,
-                size: 18.0,
-              ),
+              child: const Icon(Icons.remove, color: Colors.white, size: 18.0),
             ),
           ),
           Align(
             child: Text(
               '$quantity',
-              style: const TextStyle(
-                color: Colors.white,
-                fontSize: 16.0,
-              ),
+              style: const TextStyle(color: Colors.white, fontSize: 16.0),
             ),
           ),
           Expanded(
@@ -378,14 +413,11 @@ class _QuantitySelectorState extends State<QuantitySelector> {
               onTap: () {
                 setState(() {
                   widget.onChanged(
-                      quantity != widget.max ? ++quantity : widget.max);
+                    quantity != widget.max ? ++quantity : widget.max,
+                  );
                 });
               },
-              child: const Icon(
-                Icons.add,
-                color: Colors.white,
-                size: 18.0,
-              ),
+              child: const Icon(Icons.add, color: Colors.white, size: 18.0),
             ),
           ),
         ],
@@ -421,21 +453,14 @@ class StarRating extends StatelessWidget {
     }
     return GestureDetector(
       onTap: () => onChanged!(index + 1.0),
-      child: Icon(
-        icon,
-        color: color,
-        size: size,
-      ),
+      child: Icon(icon, color: color, size: size),
     );
   }
 
   @override
   Widget build(BuildContext context) {
     return Row(
-      children: List.generate(
-        scale,
-        (index) => buildStar(context, index),
-      ),
+      children: List.generate(scale, (index) => buildStar(context, index)),
     );
   }
 }

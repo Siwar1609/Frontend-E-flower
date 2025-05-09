@@ -145,7 +145,7 @@ class _BouquetCardState extends State<BouquetCard> with SingleTickerProviderStat
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            widget.bouquet.type,
+                            widget.bouquet.categorie,
                             style: TextStyle(
                               color: kDarkGreenColor,
                               fontWeight: FontWeight.w400),
