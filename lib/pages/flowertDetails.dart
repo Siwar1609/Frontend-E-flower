@@ -25,8 +25,6 @@ class _FlowerDetailsState extends State<FlowerDetails> {
     currentBouquet = widget.bouquet;
   }
 
-  
-
   void _navigateToCart() {
     final cart = Provider.of<CartProvider>(context, listen: false);
     final bouquetWithQuantity = currentBouquet.copyWith(quantity: quantity);
@@ -48,6 +46,9 @@ class _FlowerDetailsState extends State<FlowerDetails> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDarkMode = theme.brightness == Brightness.dark;
+
     return Scaffold(
       extendBodyBehindAppBar: true,
       appBar: AppBar(
@@ -59,20 +60,21 @@ class _FlowerDetailsState extends State<FlowerDetails> {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             CircleAvatar(
-              backgroundColor: Colors.grey.shade300,
+              backgroundColor: isDarkMode 
+                  ? theme.colorScheme.surface.withOpacity(0.7)
+                  : Colors.grey.shade300,
               radius: 20.0,
               child: IconButton(
-                onPressed: () {
-                  Navigator.pop(context);
-                },
+                onPressed: () => Navigator.pop(context),
                 icon: Icon(
                   Icons.arrow_back_ios_new,
-                  color: kDarkGreenColor,
+                  color: isDarkMode 
+                      ? theme.colorScheme.onSurface 
+                      : kDarkGreenColor,
                   size: 24.0,
                 ),
               ),
             ),
-           
           ],
         ),
       ),
@@ -81,7 +83,9 @@ class _FlowerDetailsState extends State<FlowerDetails> {
         children: [
           Container(
             height: MediaQuery.of(context).size.height * 0.42,
-            color: kSpiritedGreen,
+            color: isDarkMode 
+                ? theme.colorScheme.surfaceContainerLow
+                : kSpiritedGreen,
             padding: const EdgeInsets.only(top: 40.0),
             child: Hero(
               tag: currentBouquet.name,
@@ -89,12 +93,16 @@ class _FlowerDetailsState extends State<FlowerDetails> {
             ),
           ),
           Container(
-            color: kSpiritedGreen,
+            color: isDarkMode 
+                ? theme.colorScheme.surfaceContainerLow
+                : kSpiritedGreen,
             height: MediaQuery.of(context).size.height * 0.58,
             child: Container(
-              decoration: const BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.only(
+              decoration: BoxDecoration(
+                color: isDarkMode 
+                    ? theme.colorScheme.background
+                    : Colors.white,
+                borderRadius: const BorderRadius.only(
                   topLeft: Radius.circular(40.0),
                   topRight: Radius.circular(40.0),
                 ),
@@ -115,11 +123,12 @@ class _FlowerDetailsState extends State<FlowerDetails> {
                         children: [
                           Text(
                             currentBouquet.name,
-                            textAlign: TextAlign.start,
                             style: GoogleFonts.poppins(
                               fontSize: 28.0,
                               fontWeight: FontWeight.w600,
-                              color: kDarkGreenColor,
+                              color: isDarkMode 
+                                  ? theme.colorScheme.onBackground
+                                  : kDarkGreenColor,
                             ),
                           ),
                           const SizedBox(height: 4.0),
@@ -128,7 +137,9 @@ class _FlowerDetailsState extends State<FlowerDetails> {
                               Text(
                                 '${(currentBouquet.price * quantity).toStringAsFixed(2)}DT',
                                 style: TextStyle(
-                                  color: Colors.green.shade600,
+                                  color: isDarkMode
+                                      ? Colors.white
+                                      : const Color(0xFF184A2C),
                                   fontSize: 18.0,
                                   fontWeight: FontWeight.w600,
                                 ),
@@ -137,6 +148,9 @@ class _FlowerDetailsState extends State<FlowerDetails> {
                               StarRating(
                                 stars: currentBouquet.stars,
                                 size: 16.0,
+                                color: isDarkMode 
+                                    ? Colors.orange
+                                    : Colors.orange,
                                 onChanged: (value) {},
                               ),
                             ],
@@ -147,10 +161,11 @@ class _FlowerDetailsState extends State<FlowerDetails> {
                         min: 1,
                         max: 8,
                         initial: 1,
+                        color: isDarkMode
+                            ? theme.colorScheme.surfaceContainerLow
+                            : kDarkGreenColor,
                         onChanged: (value) {
-                          setState(() {
-                            quantity = value;
-                          });
+                          setState(() => quantity = value);
                         },
                       ),
                     ],
@@ -163,7 +178,9 @@ class _FlowerDetailsState extends State<FlowerDetails> {
                         Text(
                           'About',
                           style: GoogleFonts.poppins(
-                            color: kDarkGreenColor,
+                            color: isDarkMode
+                                ? theme.colorScheme.onBackground
+                                : kDarkGreenColor,
                             fontSize: 16.0,
                             fontWeight: FontWeight.w600,
                           ),
@@ -175,7 +192,11 @@ class _FlowerDetailsState extends State<FlowerDetails> {
                           ),
                           child: Text(
                             'Ce bouquet ${currentBouquet.name} est de type ${currentBouquet.categorie}. Il apportera une touche d\'élégance et de fraîcheur à votre intérieur.',
-                            style: GoogleFonts.poppins(color: kDarkGreenColor),
+                            style: GoogleFonts.poppins(
+                              color: isDarkMode
+                                  ? theme.colorScheme.onBackground.withOpacity(0.8)
+                                  : kDarkGreenColor,
+                            ),
                           ),
                         ),
                         SingleChildScrollView(
@@ -188,16 +209,22 @@ class _FlowerDetailsState extends State<FlowerDetails> {
                                 title: 'Height',
                                 value: currentBouquet.height,
                                 icon: Icons.height,
+                                isDarkMode: isDarkMode,
+                                theme: theme,
                               ),
                               PlantMetricsWidget(
                                 title: 'Humidity',
                                 value: currentBouquet.humidity,
                                 icon: Icons.water_drop_outlined,
+                                isDarkMode: isDarkMode,
+                                theme: theme,
                               ),
                               PlantMetricsWidget(
                                 title: 'Width',
                                 value: currentBouquet.width,
                                 icon: Icons.width_full_outlined,
+                                isDarkMode: isDarkMode,
+                                theme: theme,
                               ),
                             ],
                           ),
@@ -210,31 +237,34 @@ class _FlowerDetailsState extends State<FlowerDetails> {
                       Padding(
                         padding: const EdgeInsets.only(right: 24.0),
                         child: CircleAvatar(
-                          backgroundColor: kGinColor,
+                          backgroundColor: isDarkMode
+                              ? theme.colorScheme.surface
+                              : kGinColor,
                           radius: 26.0,
                           child: IconButton(
-                            color: Colors.white,
                             splashRadius: 28.0,
                             icon: Icon(
                               Icons.shopping_cart_outlined,
-                              color: kDarkGreenColor,
+                              color: isDarkMode
+                                  ? theme.colorScheme.onSurface
+                                  : kDarkGreenColor,
                               size: 28.0,
                             ),
-                            onPressed: () {
-                              Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (context) => const CartPage(),
-                                ),
-                              );
-                            },
+                            onPressed: () => Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) => const CartPage(),
+                              ),
+                            ),
                           ),
                         ),
                       ),
                       Expanded(
                         child: ElevatedButton(
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: kSpiritedGreen,
+                            backgroundColor: isDarkMode
+                                ? const Color(0xFF184A2C)
+                                : kSpiritedGreen,
                             elevation: 20.0,
                             textStyle: GoogleFonts.poppins(
                               fontSize: 15.0,
@@ -248,17 +278,21 @@ class _FlowerDetailsState extends State<FlowerDetails> {
                           onPressed: _navigateToCart,
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.center,
-                            children: const [
+                            children: [
                               Icon(
                                 Icons.shopping_bag_outlined,
                                 size: 24.0,
-                                color: Colors.black,
+                                color: isDarkMode
+                                    ? Colors.white
+                                    : Colors.black,
                               ),
-                              SizedBox(width: 10.0),
+                              const SizedBox(width: 10.0),
                               Text(
                                 'BUY NOW',
                                 style: TextStyle(
-                                  color: const Color(0xFF184A2C),
+                                  color: isDarkMode
+                                      ? Colors.white
+                                      : const Color(0xFF184A2C),
                                 ),
                               ),
                             ],
@@ -272,6 +306,7 @@ class _FlowerDetailsState extends State<FlowerDetails> {
             ),
           ),
         ],
+      
       ),
     );
   }
@@ -282,12 +317,16 @@ class PlantMetricsWidget extends StatelessWidget {
     required this.title,
     required this.value,
     required this.icon,
+    required this.isDarkMode,
+    required this.theme,
     Key? key,
   }) : super(key: key);
 
   final String title;
   final String value;
   final IconData icon;
+  final bool isDarkMode;
+  final ThemeData theme;
 
   @override
   Widget build(BuildContext context) {
@@ -297,9 +336,15 @@ class PlantMetricsWidget extends StatelessWidget {
       child: Row(
         children: [
           CircleAvatar(
-            backgroundColor: kDarkGreenColor,
+            backgroundColor: isDarkMode
+                ? theme.colorScheme.onInverseSurface 
+                : kDarkGreenColor,
             radius: 28.0,
-            child: Icon(icon, color: Colors.white, size: 35.0),
+            child: Icon(
+              icon, 
+              color: Colors.white, 
+              size: 35.0
+            ),
           ),
           const SizedBox(width: 12.0),
           Column(
@@ -311,7 +356,9 @@ class PlantMetricsWidget extends StatelessWidget {
                 style: GoogleFonts.poppins(
                   fontSize: 14.0,
                   fontWeight: FontWeight.w500,
-                  color: kGreyColor,
+                  color: isDarkMode
+                      ? theme.colorScheme.onBackground.withOpacity(0.6)
+                      : kGreyColor,
                 ),
               ),
               Align(
@@ -320,7 +367,9 @@ class PlantMetricsWidget extends StatelessWidget {
                   style: GoogleFonts.poppins(
                     fontSize: 15.0,
                     fontWeight: FontWeight.w600,
-                    color: kDarkGreenColor,
+                    color: isDarkMode
+                        ? theme.colorScheme.onBackground
+                        : kDarkGreenColor,
                   ),
                 ),
               ),
@@ -338,6 +387,7 @@ class QuantitySelector extends StatefulWidget {
     required this.max,
     required this.initial,
     required this.onChanged,
+    this.color = const Color(0xFF184A2C),
     Key? key,
   }) : super(key: key);
 
@@ -345,6 +395,7 @@ class QuantitySelector extends StatefulWidget {
   final int max;
   final int initial;
   final Function(int) onChanged;
+  final Color color;
 
   @override
   State<QuantitySelector> createState() => _QuantitySelectorState();
@@ -365,7 +416,7 @@ class _QuantitySelectorState extends State<QuantitySelector> {
       height: 32.0,
       width: 95.0,
       decoration: BoxDecoration(
-        color: kDarkGreenColor,
+        color: widget.color,
         borderRadius: BorderRadius.circular(16.0),
       ),
       child: Row(
@@ -380,13 +431,20 @@ class _QuantitySelectorState extends State<QuantitySelector> {
                   );
                 });
               },
-              child: const Icon(Icons.remove, color: Colors.white, size: 18.0),
+              child: const Icon(
+                Icons.remove, 
+                color: Colors.white, 
+                size: 18.0
+              ),
             ),
           ),
           Align(
             child: Text(
               '$quantity',
-              style: const TextStyle(color: Colors.white, fontSize: 16.0),
+              style: const TextStyle(
+                color: Colors.white, 
+                fontSize: 16.0
+              ),
             ),
           ),
           Expanded(
@@ -398,7 +456,11 @@ class _QuantitySelectorState extends State<QuantitySelector> {
                   );
                 });
               },
-              child: const Icon(Icons.add, color: Colors.white, size: 18.0),
+              child: const Icon(
+                Icons.add, 
+                color: Colors.white, 
+                size: 18.0
+              ),
             ),
           ),
         ],
@@ -433,7 +495,7 @@ class StarRating extends StatelessWidget {
       icon = Icons.star;
     }
     return GestureDetector(
-      onTap: () => onChanged!(index + 1.0),
+      onTap: () => onChanged?.call(index + 1.0),
       child: Icon(icon, color: color, size: size),
     );
   }

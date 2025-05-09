@@ -20,7 +20,8 @@ class BouquetCard extends StatefulWidget {
   _BouquetCardState createState() => _BouquetCardState();
 }
 
-class _BouquetCardState extends State<BouquetCard> with SingleTickerProviderStateMixin {
+class _BouquetCardState extends State<BouquetCard>
+    with SingleTickerProviderStateMixin {
   late AnimationController _controller;
   late Animation<double> _scaleAnimation;
   bool _isProcessing = false;
@@ -32,9 +33,10 @@ class _BouquetCardState extends State<BouquetCard> with SingleTickerProviderStat
       vsync: this,
       duration: const Duration(milliseconds: 300),
     );
-    _scaleAnimation = Tween<double>(begin: 1.0, end: 1.5).animate(
-      CurvedAnimation(parent: _controller, curve: Curves.elasticOut),
-    );
+    _scaleAnimation = Tween<double>(
+      begin: 1.0,
+      end: 1.5,
+    ).animate(CurvedAnimation(parent: _controller, curve: Curves.elasticOut));
   }
 
   @override
@@ -61,7 +63,9 @@ class _BouquetCardState extends State<BouquetCard> with SingleTickerProviderStat
   @override
   Widget build(BuildContext context) {
     final provider = FavoriteProvider.of(context);
-    
+    final theme = Theme.of(context);
+    final isDarkMode = theme.brightness == Brightness.dark;
+
     return Hero(
       tag: widget.heroTag, // Utilisez le heroTag passé en paramètre
       child: GestureDetector(
@@ -73,20 +77,25 @@ class _BouquetCardState extends State<BouquetCard> with SingleTickerProviderStat
               height: 220,
               width: 185,
               decoration: BoxDecoration(
-                color: kGinColor,
+                color:
+                    isDarkMode ? theme.colorScheme.onSurfaceVariant.withOpacity(0.7) : kGinColor,
                 borderRadius: BorderRadius.circular(20),
               ),
-              child: CustomPaint(painter: CurvePainter()),
+              child: CustomPaint(painter: CurvePainter(context)),
             ),
 
             Positioned(
               left: 8,
               bottom: 70,
               child: Container(
-                constraints: const BoxConstraints(maxWidth: 124, maxHeight: 240),
-                child: widget.bouquet.assetImagePath != null 
-                  ? Image.asset(widget.bouquet.assetImagePath!)
-                  : const Placeholder(),
+                constraints: const BoxConstraints(
+                  maxWidth: 124,
+                  maxHeight: 240,
+                ),
+                child:
+                    widget.bouquet.assetImagePath != null
+                        ? Image.asset(widget.bouquet.assetImagePath!)
+                        : const Placeholder(),
               ),
             ),
 
@@ -101,23 +110,32 @@ class _BouquetCardState extends State<BouquetCard> with SingleTickerProviderStat
                     duration: const Duration(milliseconds: 200),
                     padding: const EdgeInsets.all(6),
                     decoration: BoxDecoration(
-                      color: Colors.white.withOpacity(0.9),
+                      color:
+                          isDarkMode
+                              ? theme.colorScheme.onSurfaceVariant
+                              : const Color.fromARGB(
+                                255,
+                                246,
+                                244,
+                                244,
+                              ).withOpacity(0.9),
                       shape: BoxShape.circle,
                       boxShadow: [
                         BoxShadow(
-                          color: Colors.black12,
+                          color: const Color.fromARGB(98, 0, 0, 0),
                           blurRadius: 4,
                           offset: const Offset(0, 2),
-                        )
+                        ),
                       ],
                     ),
                     child: Icon(
                       provider.isExist(widget.bouquet)
-                        ? Icons.favorite
-                        : Icons.favorite_border,
-                      color: provider.isExist(widget.bouquet)
-                        ? Colors.red
-                        : kDarkGreenColor,
+                          ? Icons.favorite
+                          : Icons.favorite_border,
+                      color:
+                          provider.isExist(widget.bouquet)
+                              ? Colors.red
+                              : kDarkGreenColor,
                       size: 20,
                     ),
                   ),
@@ -132,9 +150,13 @@ class _BouquetCardState extends State<BouquetCard> with SingleTickerProviderStat
                 height: 60,
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(20),
+                  
                 ),
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
+                  padding: const EdgeInsets.symmetric(
+                    vertical: 10,
+                    horizontal: 8,
+                  ),
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.center,
                     mainAxisAlignment: MainAxisAlignment.spaceAround,
@@ -147,10 +169,15 @@ class _BouquetCardState extends State<BouquetCard> with SingleTickerProviderStat
                             Text(
                               widget.bouquet.categorie,
                               style: TextStyle(
-                                color: kDarkGreenColor,
-                                fontWeight: FontWeight.w400),
+                                color:
+                                    isDarkMode
+                                        ? theme.primaryColorDark
+                                        : kDarkGreenColor,
+                                fontWeight: FontWeight.w200,
+                                fontSize: 11
                               ),
-                            const SizedBox(height: 2),
+                            ),
+                            const SizedBox(height: 0.2),
                             Expanded(
                               child: Text(
                                 widget.bouquet.name,
@@ -158,9 +185,13 @@ class _BouquetCardState extends State<BouquetCard> with SingleTickerProviderStat
                                 maxLines: 1,
                                 softWrap: false,
                                 style: TextStyle(
-                                  color: kDarkGreenColor,
+                                  color:
+                                      isDarkMode
+                                          ? theme.primaryColorDark
+                                          : kDarkGreenColor,
                                   fontSize: 16,
-                                  fontWeight: FontWeight.w600),
+                                  fontWeight: FontWeight.w600,
+                                ),
                               ),
                             ),
                           ],
@@ -169,9 +200,14 @@ class _BouquetCardState extends State<BouquetCard> with SingleTickerProviderStat
                       Container(
                         padding: const EdgeInsets.symmetric(
                           vertical: 6,
-                          horizontal: 10),
+                          horizontal: 10,
+                        ),
                         decoration: BoxDecoration(
-                          color: kFoamColor,
+                          color:
+                              isDarkMode
+                                  ? const Color.fromARGB(91, 0, 0, 0)
+                                  : kFoamColor,
+
                           borderRadius: BorderRadius.circular(20),
                         ),
                         constraints: const BoxConstraints(maxWidth: 90),
@@ -181,9 +217,13 @@ class _BouquetCardState extends State<BouquetCard> with SingleTickerProviderStat
                           maxLines: 1,
                           softWrap: false,
                           style: TextStyle(
-                            color: kDarkGreenColor,
+                            color:
+                                isDarkMode
+                                    ? theme.primaryColorDark
+                                    : kDarkGreenColor,
                             fontWeight: FontWeight.w600,
-                            fontSize: 12.8),
+                            fontSize: 12.8,
+                          ),
                         ),
                       ),
                     ],

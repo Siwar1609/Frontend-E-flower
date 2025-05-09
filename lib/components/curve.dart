@@ -29,87 +29,49 @@ class ImageClipper extends CustomClipper<Path> {
 }
 
 class CurvePainter extends CustomPainter {
+  final BuildContext context;
+  final bool isActive; // Paramètre optionnel pour différents états
+
+  CurvePainter(this.context, {this.isActive = false});
+
   @override
   void paint(Canvas canvas, Size size) {
-    var paint = Paint();
-    paint.color = kSpiritedGreen;
-    paint.style = PaintingStyle.fill;
+    final theme = Theme.of(context);
+    final isDarkMode = theme.brightness == Brightness.dark;
 
-    var path = Path();
+    final paint = Paint()
+      ..color = isActive 
+          ? isDarkMode
+              ? theme.colorScheme.primaryContainer
+              : kSpiritedGreen.withOpacity(0.9)
+          : isDarkMode
+              ? theme.colorScheme.surfaceContainerLow
+              : kSpiritedGreen.withOpacity(0.7)
+      ..style = PaintingStyle.fill;
 
-    path.moveTo(0, size.height * 0.70);
-
-    path.quadraticBezierTo(
-      size.width * 0.40,
-      size.height * 0.80,
-      size.width * 0.75,
-      size.height * 0.60,
-    );
-    path.quadraticBezierTo(
-      size.width * 0.95,
-      size.height * 0.48,
-      size.width,
-      size.height * 0.32,
-    );
-
-    path.lineTo(size.width, 20);
-    path.quadraticBezierTo(size.width, 0, size.width - 20, 0);
-    path.lineTo(20, 0);
-    path.quadraticBezierTo(0, 0, 0, 20);
+    final path = Path()
+      ..moveTo(0, size.height * 0.70)
+      ..quadraticBezierTo(
+        size.width * 0.40,
+        size.height * 0.80,
+        size.width * 0.75,
+        size.height * 0.60,
+      )
+      ..quadraticBezierTo(
+        size.width * 0.95,
+        size.height * 0.48,
+        size.width,
+        size.height * 0.32,
+      )
+      ..lineTo(size.width, 20)
+      ..quadraticBezierTo(size.width, 0, size.width - 20, 0)
+      ..lineTo(20, 0)
+      ..quadraticBezierTo(0, 0, 0, 20)
+      ..close();
 
     canvas.drawPath(path, paint);
   }
 
   @override
-  bool shouldRepaint(CurvePainter oldDelegate) => false;
-
-  @override
-  bool shouldRebuildSemantics(CurvePainter oldDelegate) => false;
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
-
-// class CurvePainter extends CustomPainter {
-//   @override
-//   void paint(Canvas canvas, Size size) {
-//     var paint = Paint();
-//     paint.color = Colors.green;
-//     paint.style = PaintingStyle.fill;
-
-//     var path = Path();
-
-//     path.moveTo(0, size.height * 0.30);
-
-//     path.quadraticBezierTo(
-//       size.width * 0.25,
-//       size.height * 0.36,
-//       size.width * 0.70,
-//       size.height * 0.30,
-//     );
-//     path.lineTo(size.width, size.height * 0.25);
-
-//     path.lineTo(size.width, 0);
-//     path.lineTo(0, 0);
-
-//     canvas.drawPath(path, paint);
-//   }
-
-//   @override
-//   bool shouldRepaint(CurvePainter oldDelegate) => false;
-
-//   @override
-//   bool shouldRebuildSemantics(CurvePainter oldDelegate) => false;
-// }
-
-    // path.lineTo(size.width, size.height * 0.10);
-    // path.quadraticBezierTo(
-    //   size.width,
-    //   0,
-    //   size.width * 0.90,
-    //   0,
-    // );
-    // path.lineTo(size.width * 0.10, 0);
-    // path.quadraticBezierTo(
-    //   0,
-    //   0,
-    //   0,
-    //   size.height * 0.10,
-    // );

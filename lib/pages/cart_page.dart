@@ -10,21 +10,32 @@ class CartPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDarkMode = theme.brightness == Brightness.dark;
 
     return Scaffold(
       appBar: AppBar(
+        leading: IconButton(
+          icon: Icon(Icons.arrow_back),
+          onPressed: () {
+            Navigator.pop(context); // Retour à la page précédente
+          },
+        ),
         title: Text(
           'Mon Panier',
           style: GoogleFonts.poppins(
             fontWeight: FontWeight.w600,
-            color: kDarkGreenColor,
+            color: isDarkMode ? Colors.white : kDarkGreenColor,
           ),
         ),
         centerTitle: true,
-        backgroundColor: Colors.white,
+        backgroundColor: isDarkMode ? theme.cardColor : Colors.white,
         elevation: 0,
-        iconTheme: IconThemeData(color: kDarkGreenColor),
+        iconTheme: IconThemeData(
+          color: isDarkMode ? Colors.white : kDarkGreenColor,
+        ),
       ),
+
       body: Consumer<CartProvider>(
         builder: (context, cart, child) {
           if (cart.items.isEmpty) {
@@ -32,17 +43,26 @@ class CartPage extends StatelessWidget {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(Icons.shopping_cart, size: 60, color: Colors.grey[300]),
+                  Icon(
+                    Icons.shopping_cart,
+                    size: 60,
+                    color: isDarkMode ? Colors.grey[600] : Colors.grey[300],
+                  ),
                   const SizedBox(height: 20),
                   Text(
                     'Votre panier est vide',
-                    style: GoogleFonts.poppins(fontSize: 18),
+                    style: GoogleFonts.poppins(
+                      fontSize: 18,
+                      color: isDarkMode ? Colors.white : Colors.black,
+                    ),
                   ),
                   TextButton(
                     onPressed: () => Navigator.pop(context),
                     child: Text(
                       'Continuer vos achats',
-                      style: GoogleFonts.poppins(color: kDarkGreenColor),
+                      style: GoogleFonts.poppins(
+                        color: isDarkMode ? Colors.green[200] : kDarkGreenColor,
+                      ),
                     ),
                   ),
                 ],
@@ -58,10 +78,15 @@ class CartPage extends StatelessWidget {
                     final item = cart.items[index];
                     return Card(
                       margin: const EdgeInsets.symmetric(
-                          horizontal: 16, vertical: 8),
+                        horizontal: 16,
+                        vertical: 8,
+                      ),
+                      color: isDarkMode ? theme.cardColor : Colors.white,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12),
+                        side: BorderSide(color: Colors.white, width: 0.2),
                       ),
+                      elevation: isDarkMode ? 0 : 2,
                       child: Padding(
                         padding: const EdgeInsets.all(12),
                         child: Row(
@@ -83,12 +108,21 @@ class CartPage extends StatelessWidget {
                                     item.name,
                                     style: GoogleFonts.poppins(
                                       fontWeight: FontWeight.w500,
+                                      color:
+                                          isDarkMode
+                                              ? Colors.white
+                                              : Colors.black,
                                     ),
                                   ),
                                   const SizedBox(height: 4),
                                   Text(
                                     '${item.price.toStringAsFixed(2)} DT',
-                                    style: TextStyle(color: Colors.grey[600]),
+                                    style: TextStyle(
+                                      color:
+                                          isDarkMode
+                                              ? Colors.grey[400]
+                                              : Colors.grey[600],
+                                    ),
                                   ),
                                 ],
                               ),
@@ -98,29 +132,55 @@ class CartPage extends StatelessWidget {
                                 Row(
                                   children: [
                                     IconButton(
-                                      icon: const Icon(Icons.remove),
+                                      icon: Icon(
+                                        Icons.remove,
+                                        color:
+                                            isDarkMode
+                                                ? Colors.white
+                                                : Colors.black,
+                                      ),
                                       onPressed: () {
                                         if (item.quantity > 1) {
                                           cart.updateItemQuantity(
-                                              item.id, item.quantity - 1);
+                                            item.id,
+                                            item.quantity - 1,
+                                          );
                                         } else {
                                           cart.removeItem(item.id);
                                         }
                                       },
                                     ),
-                                    Text('${item.quantity}'),
+                                    Text(
+                                      '${item.quantity}',
+                                      style: TextStyle(
+                                        color:
+                                            isDarkMode
+                                                ? Colors.white
+                                                : Colors.black,
+                                      ),
+                                    ),
                                     IconButton(
-                                      icon: const Icon(Icons.add),
+                                      icon: Icon(
+                                        Icons.add,
+                                        color:
+                                            isDarkMode
+                                                ? Colors.white
+                                                : Colors.black,
+                                      ),
                                       onPressed: () {
                                         cart.updateItemQuantity(
-                                            item.id, item.quantity + 1);
+                                          item.id,
+                                          item.quantity + 1,
+                                        );
                                       },
                                     ),
                                   ],
                                 ),
                                 IconButton(
-                                  icon: const Icon(Icons.delete,
-                                      color: Colors.red),
+                                  icon: const Icon(
+                                    Icons.delete,
+                                    color: Colors.red,
+                                  ),
                                   onPressed: () {
                                     cart.removeItem(item.id);
                                   },
@@ -137,10 +197,10 @@ class CartPage extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: isDarkMode ? theme.cardColor : Colors.white,
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.grey.withOpacity(0.2),
+                      color: Colors.grey.withOpacity(isDarkMode ? 0.1 : 0.2),
                       spreadRadius: 2,
                       blurRadius: 10,
                       offset: const Offset(0, -3),
@@ -156,11 +216,17 @@ class CartPage extends StatelessWidget {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text('Sous-total',
-                            style: GoogleFonts.poppins(color: Colors.grey)),
+                        Text(
+                          'Sous-total',
+                          style: GoogleFonts.poppins(
+                            color: isDarkMode ? Colors.grey[400] : Colors.grey,
+                          ),
+                        ),
                         Text(
                           '${cart.total.toStringAsFixed(2)} DT',
-                          style: GoogleFonts.poppins(),
+                          style: GoogleFonts.poppins(
+                            color: isDarkMode ? Colors.white : Colors.black,
+                          ),
                         ),
                       ],
                     ),
@@ -168,11 +234,17 @@ class CartPage extends StatelessWidget {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text('Livraison',
-                            style: GoogleFonts.poppins(color: Colors.grey)),
+                        Text(
+                          'Livraison',
+                          style: GoogleFonts.poppins(
+                            color: isDarkMode ? Colors.grey[400] : Colors.grey,
+                          ),
+                        ),
                         Text(
                           '7.00 DT',
-                          style: GoogleFonts.poppins(),
+                          style: GoogleFonts.poppins(
+                            color: isDarkMode ? Colors.white : Colors.black,
+                          ),
                         ),
                       ],
                     ),
@@ -180,15 +252,23 @@ class CartPage extends StatelessWidget {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text('Total',
-                            style: GoogleFonts.poppins(
-                                fontSize: 18, fontWeight: FontWeight.bold)),
+                        Text(
+                          'Total',
+                          style: GoogleFonts.poppins(
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                            color: isDarkMode ? Colors.white : Colors.black,
+                          ),
+                        ),
                         Text(
                           '${(cart.total + 7).toStringAsFixed(2)} DT',
                           style: GoogleFonts.poppins(
                             fontSize: 18,
                             fontWeight: FontWeight.bold,
-                            color: kDarkGreenColor,
+                            color:
+                                isDarkMode
+                                    ? Colors.green[200]
+                                    : kDarkGreenColor,
                           ),
                         ),
                       ],
@@ -206,7 +286,10 @@ class CartPage extends StatelessWidget {
                           );
                         },
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: kDarkGreenColor,
+                          backgroundColor:
+                              isDarkMode
+                                  ? const Color(0xFF184A2C)
+                                  : kDarkGreenColor,
                           padding: const EdgeInsets.symmetric(vertical: 16),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(12),
@@ -215,7 +298,10 @@ class CartPage extends StatelessWidget {
                         child: Text(
                           'Payer maintenant',
                           style: GoogleFonts.poppins(
-                              fontSize: 16, fontWeight: FontWeight.w500,color: Colors.white),
+                            fontSize: 16,
+                            fontWeight: FontWeight.w500,
+                            color: Colors.white,
+                          ),
                         ),
                       ),
                     ),

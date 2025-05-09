@@ -45,6 +45,9 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDarkMode = theme.brightness == Brightness.dark;
+
     return SafeArea(
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 20.0),
@@ -64,7 +67,11 @@ class _HomeScreenState extends State<HomeScreen> {
                         'Let\'s find your perfect bouquet!',
                         textAlign: TextAlign.start,
                         style: GoogleFonts.poppins(
-                          color: kDarkGreenColor,
+                          color:
+                              isDarkMode
+                                  ? theme.colorScheme.onSurfaceVariant
+                                  : kDarkGreenColor,
+
                           fontSize: 32.0,
                           fontWeight: FontWeight.w500,
                         ),
@@ -78,21 +85,34 @@ class _HomeScreenState extends State<HomeScreen> {
                         _searchQuery = value.toLowerCase();
                       });
                     },
-                    style: TextStyle(color: kDarkGreenColor),
-                    cursorColor: kDarkGreenColor,
+                    style: TextStyle(color: isDarkMode
+                                ? theme.primaryColorDark
+                                : Colors.black,),
+                    cursorColor: isDarkMode
+                                ? theme.colorScheme.onPrimary
+                                : kDarkGreenColor,
                     decoration: InputDecoration(
                       filled: true,
-                      fillColor: kGinColor,
+                      fillColor: 
+                            isDarkMode
+                                ? theme.colorScheme.onSurfaceVariant
+                                : kGinColor,
                       hintText: 'Search Bouquet',
                       hintStyle: TextStyle(color: kGreyColor),
                       prefixIcon: Icon(
                         Icons.search,
-                        color: kDarkGreenColor,
+                        color:
+                            isDarkMode
+                                ? theme.primaryColorDark
+                                : kDarkGreenColor,
                         size: 26.0,
                       ),
                       suffixIcon: IconButton(
                         icon: const Icon(Icons.clear),
-                        color: kDarkGreenColor,
+                        color:
+                            isDarkMode
+                                ? theme.primaryColorDark
+                                : kDarkGreenColor,
                         iconSize: 26.0,
                         splashRadius: 20.0,
                         onPressed: () {
@@ -103,15 +123,30 @@ class _HomeScreenState extends State<HomeScreen> {
                         },
                       ),
                       border: OutlineInputBorder(
-                        borderSide: BorderSide(color: kGinColor),
+                        borderSide: BorderSide(
+                          color:
+                              isDarkMode
+                                  ? theme.colorScheme.onSurfaceVariant
+                                  : kGinColor,
+                        ),
                         borderRadius: BorderRadius.circular(15.0),
                       ),
                       enabledBorder: OutlineInputBorder(
-                        borderSide: BorderSide(color: kGinColor),
+                        borderSide: BorderSide(
+                          color:
+                              isDarkMode
+                                  ? theme.colorScheme.onSurfaceVariant
+                                  : kGinColor,
+                        ),
                         borderRadius: BorderRadius.circular(15.0),
                       ),
                       focusedBorder: OutlineInputBorder(
-                        borderSide: BorderSide(color: kGinColor),
+                        borderSide: BorderSide(
+                          color:
+                              isDarkMode
+                                  ? theme.colorScheme.onSurfaceVariant
+                                  : kGinColor,
+                        ),
                         borderRadius: BorderRadius.circular(15.0),
                       ),
                     ),
@@ -163,7 +198,10 @@ class _HomeScreenState extends State<HomeScreen> {
                           Text(
                             'No bouquets found',
                             style: TextStyle(
-                              color: kDarkGreenColor,
+                              color:
+                                  isDarkMode
+                                      ? theme.colorScheme.onSurfaceVariant
+                                      : kDarkGreenColor,
                               fontSize: 18,
                             ),
                           ),
@@ -245,7 +283,10 @@ class _HomeScreenState extends State<HomeScreen> {
                               child: Text(
                                 sectionTitle,
                                 style: TextStyle(
-                                  color: kDarkGreenColor,
+                                  color:
+                                      isDarkMode
+                                          ? theme.colorScheme.onSurfaceVariant
+                                          : kDarkGreenColor,
                                   fontSize: 16.0,
                                   fontWeight: FontWeight.w600,
                                 ),
@@ -293,7 +334,10 @@ class _HomeScreenState extends State<HomeScreen> {
                               child: Text(
                                 'Top Picks',
                                 style: TextStyle(
-                                  color: kDarkGreenColor,
+                                  color:
+                                      isDarkMode
+                                          ? theme.colorScheme.onSurfaceVariant
+                                          : kDarkGreenColor,
                                   fontSize: 16.0,
                                   fontWeight: FontWeight.w600,
                                 ),
@@ -374,6 +418,8 @@ class RecentlyViewedCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDarkMode = theme.brightness == Brightness.dark;
     return GestureDetector(
       // Enveloppez avec GestureDetector
       onTap: onTap,
@@ -397,12 +443,23 @@ class RecentlyViewedCard extends StatelessWidget {
               Text(
                 plantName,
                 style: GoogleFonts.poppins(
-                  color: kDarkGreenColor,
+                  color:
+                      isDarkMode
+                          ? theme.colorScheme.onSurfaceVariant
+                          : kDarkGreenColor,
                   fontSize: 16.0,
                   fontWeight: FontWeight.w500,
                 ),
               ),
-              Text(plantInfo, style: GoogleFonts.poppins(color: kGreyColor)),
+              Text(
+                plantInfo,
+                style: GoogleFonts.poppins(
+                  color:
+                      isDarkMode
+                          ? theme.colorScheme.onSurfaceVariant
+                          : kGreyColor,
+                ),
+              ),
             ],
           ),
         ],
@@ -425,40 +482,51 @@ class CategorySelector extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      height: 34.0,
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceAround,
-        children: [
-          for (int i = 0; i < categories.length; i++)
-            AnimatedContainer(
-              duration: const Duration(milliseconds: 120),
-              padding: EdgeInsets.symmetric(
-                vertical: selected == i ? 8.0 : 0.0,
-                horizontal: selected == i ? 12.0 : 0.0,
-              ),
-              decoration: BoxDecoration(
-                color: selected == i ? kGinColor : Colors.transparent,
-                borderRadius: BorderRadius.circular(16.0),
-              ),
-              child: GestureDetector(
-                onTap: () {
-                  onTap(i);
-                },
-                child: Align(
-                  child: Text(
-                    categories[i],
-                    style: TextStyle(
-                      color: selected == i ? kDarkGreenColor : kGreyColor,
-                      fontWeight: FontWeight.w500,
-                      fontSize: 15.0,
-                    ),
+  final theme = Theme.of(context);
+  final isDarkMode = theme.brightness == Brightness.dark;
+  
+  return SizedBox(
+    height: 34.0,
+    child: Row(
+      mainAxisAlignment: MainAxisAlignment.spaceAround,
+      children: [
+        for (int i = 0; i < categories.length; i++)
+          AnimatedContainer(
+            duration: const Duration(milliseconds: 120),
+            padding: EdgeInsets.symmetric(
+              vertical: selected == i ? 8.0 : 0.0,
+              horizontal: selected == i ? 12.0 : 0.0,
+            ),
+            decoration: BoxDecoration(
+              color: selected == i 
+                  ? isDarkMode 
+                      ? theme.colorScheme.secondaryContainer 
+                      : kGinColor 
+                  : Colors.transparent,
+              borderRadius: BorderRadius.circular(16.0),
+            ),
+            child: GestureDetector(
+              onTap: () => onTap(i),
+              child: Align(
+                child: Text(
+                  categories[i],
+                  style: TextStyle(
+                    color: selected == i 
+                        ? isDarkMode
+                            ? theme.colorScheme.onSecondaryContainer // Texte dark mode
+                            : kDarkGreenColor // Texte light mode
+                        : isDarkMode
+                            ? theme.colorScheme.onSurfaceVariant // Texte non sélectionné dark
+                            : kGreyColor, // Texte non sélectionné light
+                    fontWeight: FontWeight.w500,
+                    fontSize: 15.0,
                   ),
                 ),
               ),
             ),
-        ],
-      ),
-    );
-  }
+          ),
+      ],
+    ),
+  );
+}
 }

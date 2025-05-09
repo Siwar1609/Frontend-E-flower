@@ -1,3 +1,4 @@
+import 'package:flowerapp/services/auth_services.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:fluttertoast/fluttertoast.dart';
@@ -15,6 +16,9 @@ class _LoginScreenState extends State<LoginScreen> {
   final _auth = FirebaseAuth.instance;
   bool _isLoading = false;
   bool _obscurePassword = true;
+  //auth with google
+  final _authgoogle = AuthService();
+
   
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
@@ -79,12 +83,12 @@ class _LoginScreenState extends State<LoginScreen> {
           Container(
             decoration: const BoxDecoration(
               image: DecorationImage(
-                image: AssetImage('images/flower.jpg'), 
+                image: AssetImage('images/flower.jpg'),
                 fit: BoxFit.cover,
               ),
             ),
           ),
-          
+
           // Cadre transparent pour le formulaire
           Center(
             child: SingleChildScrollView(
@@ -120,7 +124,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         textAlign: TextAlign.center,
                       ),
                       const SizedBox(height: 30),
-                      
+
                       // Champ Email
                       TextFormField(
                         controller: _emailController,
@@ -129,7 +133,9 @@ class _LoginScreenState extends State<LoginScreen> {
                           labelText: 'Email',
                           labelStyle: TextStyle(color: Colors.white),
                           hintText: 'Enter your email',
-                          hintStyle: TextStyle(color: Colors.white.withOpacity(0.6)),
+                          hintStyle: TextStyle(
+                            color: Colors.white.withOpacity(0.6),
+                          ),
                           prefixIcon: Icon(Icons.email, color: Colors.white),
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(12),
@@ -147,15 +153,16 @@ class _LoginScreenState extends State<LoginScreen> {
                           if (value == null || value.isEmpty) {
                             return 'Please enter your email';
                           }
-                          if (!RegExp(r"^[a-zA-Z0-9+_.-]+@[a-zA-Z0-9.-]+\.[a-z]+$")
-                              .hasMatch(value)) {
+                          if (!RegExp(
+                            r"^[a-zA-Z0-9+_.-]+@[a-zA-Z0-9.-]+\.[a-z]+$",
+                          ).hasMatch(value)) {
                             return 'Please enter a valid email';
                           }
                           return null;
                         },
                       ),
                       const SizedBox(height: 20),
-                      
+
                       // Champ Mot de passe
                       TextFormField(
                         controller: _passwordController,
@@ -164,17 +171,21 @@ class _LoginScreenState extends State<LoginScreen> {
                           labelText: 'Password',
                           labelStyle: TextStyle(color: Colors.white),
                           hintText: 'Enter your password',
-                          hintStyle: TextStyle(color: Colors.white.withOpacity(0.6)),
+                          hintStyle: TextStyle(
+                            color: Colors.white.withOpacity(0.6),
+                          ),
                           prefixIcon: Icon(Icons.lock, color: Colors.white),
                           suffixIcon: IconButton(
                             icon: Icon(
-                              _obscurePassword 
-                                ? Icons.visibility_off 
-                                : Icons.visibility,
+                              _obscurePassword
+                                  ? Icons.visibility_off
+                                  : Icons.visibility,
                               color: Colors.white,
                             ),
                             onPressed: () {
-                              setState(() => _obscurePassword = !_obscurePassword);
+                              setState(
+                                () => _obscurePassword = !_obscurePassword,
+                              );
                             },
                           ),
                           border: OutlineInputBorder(
@@ -200,7 +211,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         },
                       ),
                       const SizedBox(height: 10),
-                      
+
                       // Mot de passe oublié
                       Align(
                         alignment: Alignment.centerRight,
@@ -213,10 +224,11 @@ class _LoginScreenState extends State<LoginScreen> {
                         ),
                       ),
                       const SizedBox(height: 20),
-                      
+
                       // Bouton Login
                       ElevatedButton(
-                        onPressed: _isLoading ? null : _signInWithEmailAndPassword,
+                        onPressed:
+                            _isLoading ? null : _signInWithEmailAndPassword,
                         style: ElevatedButton.styleFrom(
                           backgroundColor: Colors.white,
                           padding: const EdgeInsets.symmetric(vertical: 16),
@@ -225,22 +237,23 @@ class _LoginScreenState extends State<LoginScreen> {
                           ),
                           minimumSize: const Size(double.infinity, 50),
                         ),
-                        child: _isLoading
-                            ? const CircularProgressIndicator(
-                                strokeWidth: 2,
-                                color: Colors.black,
-                              )
-                            : Text(
-                                'LOGIN',
-                                style: TextStyle(
-                                  fontSize: 16,
+                        child:
+                            _isLoading
+                                ? const CircularProgressIndicator(
+                                  strokeWidth: 2,
                                   color: Colors.black,
-                                  fontWeight: FontWeight.bold,
+                                )
+                                : Text(
+                                  'LOGIN',
+                                  style: TextStyle(
+                                    fontSize: 16,
+                                    color: Colors.black,
+                                    fontWeight: FontWeight.bold,
+                                  ),
                                 ),
-                              ),
                       ),
                       const SizedBox(height: 20),
-                      
+
                       // Divider
                       Row(
                         children: [
@@ -269,10 +282,11 @@ class _LoginScreenState extends State<LoginScreen> {
                         ],
                       ),
                       const SizedBox(height: 20),
-                      
+
                       // Bouton Google
                       OutlinedButton(
-                        onPressed: _isLoading ? null : _signInWithGoogle,
+                        onPressed:() async{
+                          await _authgoogle.loginWithGoogle();                        },
                         style: OutlinedButton.styleFrom(
                           side: BorderSide(color: Colors.white),
                           padding: const EdgeInsets.symmetric(vertical: 16),
@@ -301,7 +315,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         ),
                       ),
                       const SizedBox(height: 20),
-                      
+
                       // Lien vers Sign Up
                       Row(
                         mainAxisAlignment: MainAxisAlignment.center,
@@ -311,9 +325,12 @@ class _LoginScreenState extends State<LoginScreen> {
                             style: TextStyle(color: Colors.white),
                           ),
                           TextButton(
-                            onPressed: _isLoading ? null : () {
-                              Navigator.pushNamed(context, '/register');
-                            },
+                            onPressed:
+                                _isLoading
+                                    ? null
+                                    : () {
+                                      Navigator.pushNamed(context, '/register');
+                                    },
                             child: Text(
                               'Sign Up',
                               style: TextStyle(
@@ -335,90 +352,128 @@ class _LoginScreenState extends State<LoginScreen> {
     );
   }
 
-  Future<void> _signInWithGoogle() async {
-    try {
-      setState(() => _isLoading = true);
-      final GoogleAuthProvider googleProvider = GoogleAuthProvider();
-      await _auth.signInWithProvider(googleProvider);
-    } on FirebaseAuthException catch (e) {
-      Fluttertoast.showToast(
-        msg: 'Google sign in failed: ${e.message}',
-        toastLength: Toast.LENGTH_LONG,
-        gravity: ToastGravity.BOTTOM,
-        backgroundColor: Colors.red[700],
-        textColor: Colors.white,
-      );
-    } finally {
-      if (mounted) {
-        setState(() => _isLoading = false);
-      }
-    }
-  }
+  // Future<void> _signInWithGoogle() async {
+  //   try {
+  //     setState(() => _isLoading = true);
+
+  //     // Déclencher le flux d'authentification Google
+  //     final GoogleSignInAccount? googleUser = await GoogleSignIn().signIn();
+
+  //     if (googleUser == null) {
+  //       // L'utilisateur a annulé la connexion
+  //       return;
+  //     }
+
+  //     // Obtenir les détails d'authentification
+  //     final GoogleSignInAuthentication googleAuth =
+  //         await googleUser.authentication;
+
+  //     // Créer un credential OAuth
+  //     final OAuthCredential credential = GoogleAuthProvider.credential(
+  //       accessToken: googleAuth.accessToken,
+  //       idToken: googleAuth.idToken,
+  //     );
+
+  //     // Se connecter avec le credential
+  //     await FirebaseAuth.instance.signInWithCredential(credential);
+
+  //     if (mounted) {
+  //       Navigator.pushReplacementNamed(context, '/navigation');
+  //     }
+  //   } on FirebaseAuthException catch (e) {
+  //     Fluttertoast.showToast(
+  //       msg: 'Google sign in failed: ${e.message}',
+  //       toastLength: Toast.LENGTH_LONG,
+  //       gravity: ToastGravity.BOTTOM,
+  //       backgroundColor: Colors.red[700],
+  //       textColor: Colors.white,
+  //     );
+  //   } on PlatformException catch (e) {
+  //     Fluttertoast.showToast(
+  //       msg: 'Error: ${e.message}',
+  //       toastLength: Toast.LENGTH_LONG,
+  //       gravity: ToastGravity.BOTTOM,
+  //       backgroundColor: Colors.red[700],
+  //       textColor: Colors.white,
+  //     );
+  //   } finally {
+  //     if (mounted) {
+  //       setState(() => _isLoading = false);
+  //     }
+  //   }
+  // }
 
   Future<void> _showPasswordResetDialog() async {
     final emailController = TextEditingController();
-    return showDialog(
+    final resetFormKey = GlobalKey<FormState>();
+
+    await showDialog(
       context: context,
-      builder: (context) => AlertDialog(
-        backgroundColor:const Color.fromARGB(243, 230, 230, 230),
-        title: const Text('Reset Password'),
-        content: TextFormField(
-          controller: emailController,
-          decoration: const InputDecoration(
-            labelText: 'Email',
-            hintText: 'Enter your email address',
-          ),
-          keyboardType: TextInputType.emailAddress,
-          validator: (value) {
-            if (value == null || value.isEmpty) {
-              return 'Please enter your email';
-            }
-            if (!value.contains('@')) {
-              return 'Please enter a valid email';
-            }
-            return null;
-          },
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            style: ButtonStyle(
-              backgroundColor: MaterialStateProperty.resolveWith<Color>((states) {
-                if (states.contains(MaterialState.hovered)) {
-                  return const Color.fromARGB(200, 36, 35, 35); 
-                }
-                return const Color.fromARGB(110, 188, 185, 185);
-              }),
+      builder:
+          (context) => AlertDialog(
+            title: const Text('Reset Password'),
+            content: Form(
+              key: resetFormKey,
+              child: TextFormField(
+                controller: emailController,
+                decoration: const InputDecoration(
+                  labelText: 'Email',
+                  hintText: 'Enter your email address',
+                ),
+                keyboardType: TextInputType.emailAddress,
+                validator: (value) {
+                  if (value == null || value.isEmpty) {
+                    return 'Please enter your email';
+                  }
+                  if (!RegExp(
+                    r"^[a-zA-Z0-9+_.-]+@[a-zA-Z0-9.-]+\.[a-z]+$",
+                  ).hasMatch(value)) {
+                    return 'Please enter a valid email';
+                  }
+                  return null;
+                },
+              ),
             ),
-            child: const Text('Cancel'),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(context),
+                child: const Text('Cancel'),
+              ),
+              ElevatedButton(
+                onPressed: () async {
+                  if (resetFormKey.currentState!.validate()) {
+                    try {
+                      await _auth.sendPasswordResetEmail(
+                        email: emailController.text.trim(),
+                      );
+                      if (mounted) {
+                        Navigator.pop(context);
+                        Fluttertoast.showToast(
+                          msg:
+                              'Password reset email sent to ${emailController.text.trim()}',
+                          toastLength: Toast.LENGTH_LONG,
+                          gravity: ToastGravity.BOTTOM,
+                          backgroundColor: Colors.green[700],
+                          textColor: Colors.white,
+                        );
+                      }
+                    } on FirebaseAuthException catch (e) {
+                      if (mounted) {
+                        Fluttertoast.showToast(
+                          msg: 'Error: ${_getErrorMessage(e.code)}',
+                          toastLength: Toast.LENGTH_LONG,
+                          gravity: ToastGravity.BOTTOM,
+                          backgroundColor: Colors.red[700],
+                          textColor: Colors.white,
+                        );
+                      }
+                    }
+                  }
+                },
+                child: const Text('Send'),
+              ),
+            ],
           ),
-          ElevatedButton(
-            onPressed: () async {
-              try {
-                await _auth.sendPasswordResetEmail(email: emailController.text.trim());
-                Fluttertoast.showToast(
-                  msg: 'Password reset email sent',
-                  toastLength: Toast.LENGTH_LONG,
-                  gravity: ToastGravity.BOTTOM,
-                  backgroundColor: Colors.green[700],
-                  textColor: Colors.white,
-                );
-                // ignore: use_build_context_synchronously
-                Navigator.pop(context);
-              } on FirebaseAuthException catch (e) {
-                Fluttertoast.showToast(
-                  msg: 'Error: ${e.message}',
-                  toastLength: Toast.LENGTH_LONG,
-                  gravity: ToastGravity.BOTTOM,
-                  backgroundColor: Colors.red[700],
-                  textColor: Colors.white,
-                );
-              }
-            },
-            child: const Text('Send'),
-          ),
-        ],
-      ),
     );
   }
 }

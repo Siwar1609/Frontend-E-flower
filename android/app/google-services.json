@@ -1,48 +1,90 @@
 {
-    "project_info": {
-      "project_number": "1097860018766",
-      "project_id": "projetmobile-42f27",
-      "storage_bucket": "projetmobile-42f27.firebasestorage.app"
-    },
-    "client": [
-      {
-        "client_info": {
-          "mobilesdk_app_id": "1:1097860018766:android:0db8cef2cf8b6425c2491f",
-          "android_client_info": {
-            "package_name": "com.example.mobileapp"
-          }
-        },
-        "oauth_client": [],
-        "api_key": [
-          {
-            "current_key": "AIzaSyBJ_hZ9AecOs1FxqbSW6fxyzyUSUJlEUJk"
-          }
-        ],
-        "services": {
-          "appinvite_service": {
-            "other_platform_oauth_client": []
-          }
+  "project_info": {
+    "project_number": "1097860018766",
+    "project_id": "projetmobile-42f27",
+    "storage_bucket": "projetmobile-42f27.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1097860018766:android:0db8cef2cf8b6425c2491f",
+        "android_client_info": {
+          "package_name": "com.example.mobileapp"
         }
       },
-      {
-        "client_info": {
-          "mobilesdk_app_id": "1:1097860018766:android:5b1efbcf1ac32c1cc2491f",
-          "android_client_info": {
-            "package_name": "com.isamm.projetmobile"
-          }
-        },
-        "oauth_client": [],
-        "api_key": [
-          {
-            "current_key": "AIzaSyBJ_hZ9AecOs1FxqbSW6fxyzyUSUJlEUJk"
-          }
-        ],
-        "services": {
-          "appinvite_service": {
-            "other_platform_oauth_client": []
-          }
+      "oauth_client": [
+        {
+          "client_id": "1097860018766-iafsg44jqc2406qjo58eat0ihrs18ta5.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBJ_hZ9AecOs1FxqbSW6fxyzyUSUJlEUJk"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "1097860018766-iafsg44jqc2406qjo58eat0ihrs18ta5.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "1097860018766-63q8nuh8goag1avjddn67rio36p1929b.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.mobileapp"
+              }
+            }
+          ]
         }
       }
-    ],
-    "configuration_version": "1"
-  }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1097860018766:android:5b1efbcf1ac32c1cc2491f",
+        "android_client_info": {
+          "package_name": "com.isamm.projetmobile"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "1097860018766-0t34gi6foarcjv20tdna1p1h5dplputs.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.isamm.projetmobile",
+            "certificate_hash": "d5b5dcb37e84e0a339901af6a5bc09fe84868655"
+          }
+        },
+        {
+          "client_id": "1097860018766-iafsg44jqc2406qjo58eat0ihrs18ta5.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBJ_hZ9AecOs1FxqbSW6fxyzyUSUJlEUJk"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "1097860018766-iafsg44jqc2406qjo58eat0ihrs18ta5.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "1097860018766-63q8nuh8goag1avjddn67rio36p1929b.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.mobileapp"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
