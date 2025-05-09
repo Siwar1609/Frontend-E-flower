@@ -46,10 +46,13 @@ class _UserProfilePageState extends State<UserProfilePage> {
   }
 
   Future<void> _loadUserData() async {
+    if (!mounted) return; 
     setState(() => _isLoading = true);
     try {
       DocumentSnapshot userDoc =
           await _firestore.collection('users').doc(_user?.uid).get();
+      if (!mounted) return;
+
       if (userDoc.exists) {
         setState(() {
           _userData = userDoc.data() as Map<String, dynamic>;
@@ -59,18 +62,22 @@ class _UserProfilePageState extends State<UserProfilePage> {
         });
       }
     } catch (e) {
+      if (!mounted) return;
       Fluttertoast.showToast(
         msg: 'Erreur de chargement: $e',
         backgroundColor: Colors.red,
         textColor: Colors.white,
       );
     } finally {
-      setState(() => _isLoading = false);
+       if (mounted) {
+      setState(() => _isLoading = false);}
     }
   }
 
   Future<void> _updateProfile() async {
     if (_formKey.currentState!.validate()) {
+       if (!mounted) return;
+
       setState(() => _isLoading = true);
       try {
         await _firestore.collection('users').doc(_user?.uid).set({
@@ -80,23 +87,29 @@ class _UserProfilePageState extends State<UserProfilePage> {
           'email': _user?.email,
           'lastUpdated': FieldValue.serverTimestamp(),
         }, SetOptions(merge: true));
+                if (!mounted) return;
 
         Fluttertoast.showToast(
           msg: 'Profil mis à jour avec succès',
           backgroundColor: Colors.green,
           textColor: Colors.white,
         );
+          if (mounted) {
 
         setState(() => _isEditing = false);
-        await _loadUserData();
+        await _loadUserData();}
       } catch (e) {
+        if (!mounted) return;
         Fluttertoast.showToast(
+          
           msg: 'Erreur de mise à jour: $e',
           backgroundColor: Colors.red,
           textColor: Colors.white,
         );
       } finally {
-        setState(() => _isLoading = false);
+                if (mounted) {
+
+        setState(() => _isLoading = false);}
       }
     }
   }
@@ -310,7 +323,7 @@ class _UserProfilePageState extends State<UserProfilePage> {
                                 _auth.signOut();
                                 Navigator.pushReplacementNamed(
                                   context,
-                                  '/login',
+                                  '/',
                                 );
                               },
                             ),
