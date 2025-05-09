@@ -7,11 +7,13 @@ import 'package:flutter/material.dart';
 class BouquetCard extends StatefulWidget {
   const BouquetCard({
     required this.bouquet,
+    required this.heroTag,
     required this.onTap,
     Key? key,
   }) : super(key: key);
 
   final Bouquet bouquet;
+  final String heroTag;
   final VoidCallback onTap;
 
   @override
@@ -60,138 +62,137 @@ class _BouquetCardState extends State<BouquetCard> with SingleTickerProviderStat
   Widget build(BuildContext context) {
     final provider = FavoriteProvider.of(context);
     
-    return GestureDetector(
-      onTap: widget.onTap,
-      child: Stack(
-        clipBehavior: Clip.none,
-        children: [
-          Container(
-            height: 220,
-            width: 185,
-            decoration: BoxDecoration(
-              color: kGinColor,
-              borderRadius: BorderRadius.circular(20),
+    return Hero(
+      tag: widget.heroTag, // Utilisez le heroTag passé en paramètre
+      child: GestureDetector(
+        onTap: widget.onTap,
+        child: Stack(
+          clipBehavior: Clip.none,
+          children: [
+            Container(
+              height: 220,
+              width: 185,
+              decoration: BoxDecoration(
+                color: kGinColor,
+                borderRadius: BorderRadius.circular(20),
+              ),
+              child: CustomPaint(painter: CurvePainter()),
             ),
-            child: CustomPaint(painter: CurvePainter()),
-          ),
 
-          Positioned(
-            left: 8,
-            bottom: 70,
-            child: Container(
-              constraints: const BoxConstraints(maxWidth: 124, maxHeight: 240),
-              child: Hero(
-                tag: widget.bouquet.name,
+            Positioned(
+              left: 8,
+              bottom: 70,
+              child: Container(
+                constraints: const BoxConstraints(maxWidth: 124, maxHeight: 240),
                 child: widget.bouquet.assetImagePath != null 
                   ? Image.asset(widget.bouquet.assetImagePath!)
                   : const Placeholder(),
               ),
             ),
-          ),
 
-          // Icône cœur
-        Positioned(
-          right: 10,
-          top: 10,
-          child: ScaleTransition(
-            scale: _scaleAnimation,
-            child: GestureDetector(
-              onTap: () => _handleFavorite(context), // Ajout/retirer du favori
-              child: AnimatedContainer(
-                duration: const Duration(milliseconds: 200),
-                padding: const EdgeInsets.all(6),
-                decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(0.9),
-                  shape: BoxShape.circle,
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black12,
-                      blurRadius: 4,
-                      offset: const Offset(0, 2),
-                    )
-                  ],
-                ),
-                child: Icon(
-                  provider.isExist(widget.bouquet) // Vérifie si le bouquet est un favori
-                    ? Icons.favorite
-                    : Icons.favorite_border,
-                  color: provider.isExist(widget.bouquet)
-                    ? Colors.red
-                    : kDarkGreenColor,
-                  size: 20,
+            Positioned(
+              right: 10,
+              top: 10,
+              child: ScaleTransition(
+                scale: _scaleAnimation,
+                child: GestureDetector(
+                  onTap: () => _handleFavorite(context),
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 200),
+                    padding: const EdgeInsets.all(6),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withOpacity(0.9),
+                      shape: BoxShape.circle,
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black12,
+                          blurRadius: 4,
+                          offset: const Offset(0, 2),
+                        )
+                      ],
+                    ),
+                    child: Icon(
+                      provider.isExist(widget.bouquet)
+                        ? Icons.favorite
+                        : Icons.favorite_border,
+                      color: provider.isExist(widget.bouquet)
+                        ? Colors.red
+                        : kDarkGreenColor,
+                      size: 20,
+                    ),
+                  ),
                 ),
               ),
             ),
-          ),
-        ),
-          Positioned(
-            bottom: 0,
-            left: 0,
-            child: Container(
-              width: 185,
-              height: 60,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(20),
-              ),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  mainAxisAlignment: MainAxisAlignment.spaceAround,
-                  children: [
-                    Flexible(
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            widget.bouquet.categorie,
-                            style: TextStyle(
-                              color: kDarkGreenColor,
-                              fontWeight: FontWeight.w400),
-                            ),
-                          const SizedBox(height: 2),
-                          Expanded(
-                            child: Text(
-                              widget.bouquet.name,
-                              overflow: TextOverflow.fade,
-                              maxLines: 1,
-                              softWrap: false,
+            Positioned(
+              bottom: 0,
+              left: 0,
+              child: Container(
+                width: 185,
+                height: 60,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    mainAxisAlignment: MainAxisAlignment.spaceAround,
+                    children: [
+                      Flexible(
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              widget.bouquet.categorie,
                               style: TextStyle(
                                 color: kDarkGreenColor,
-                                fontSize: 16,
-                                fontWeight: FontWeight.w600),
+                                fontWeight: FontWeight.w400),
+                              ),
+                            const SizedBox(height: 2),
+                            Expanded(
+                              child: Text(
+                                widget.bouquet.name,
+                                overflow: TextOverflow.fade,
+                                maxLines: 1,
+                                softWrap: false,
+                                style: TextStyle(
+                                  color: kDarkGreenColor,
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w600),
+                              ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
-                    ),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        vertical: 6,
-                        horizontal: 10),
-                      decoration: BoxDecoration(
-                        color: kFoamColor,
-                        borderRadius: BorderRadius.circular(20),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          vertical: 6,
+                          horizontal: 10),
+                        decoration: BoxDecoration(
+                          color: kFoamColor,
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        constraints: const BoxConstraints(maxWidth: 90),
+                        child: Text(
+                          '${widget.bouquet.price}DT',
+                          overflow: TextOverflow.ellipsis,
+                          maxLines: 1,
+                          softWrap: false,
+                          style: TextStyle(
+                            color: kDarkGreenColor,
+                            fontWeight: FontWeight.w600,
+                            fontSize: 12.8),
+                        ),
                       ),
-                      constraints: const BoxConstraints(maxWidth: 90),
-                      child: Text(
-                        '${widget.bouquet.price}DT',
-                        overflow: TextOverflow.ellipsis,
-                        maxLines: 1,
-                        softWrap: false,
-                        style: TextStyle(
-                          color: kDarkGreenColor,
-                          fontWeight: FontWeight.w600,
-                          fontSize: 12.8),
-                      ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

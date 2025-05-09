@@ -31,8 +31,28 @@ class FavoriteProvider extends ChangeNotifier {
   notifyListeners();
 }
 
+Future<void> removeFavorite(Bouquet bouquet, String userId) async {
+  try {
+    // Suppression de Firestore
+    await _firestore
+        .collection('users')
+        .doc(userId)
+        .collection('favorites')
+        .doc(bouquet.id)
+        .delete();
 
-
+    // Suppression de la liste locale
+    _favorite.removeWhere((item) => item.id == bouquet.id);
+    
+    // Notification obligatoire pour mettre à jour l'UI
+    notifyListeners();
+    
+    print("Suppression réussie - ${bouquet.id}"); // Debug
+  } catch (e) {
+    print("Erreur de suppression: $e");
+    throw e; // Propagez l'erreur pour l'afficher dans l'UI
+  }
+}
   
   // Ajouter/Supprimer un bouquet dans les favoris de l'utilisateur
   Future<void> toggleFavourite(Bouquet bouquet) async {
@@ -64,4 +84,3 @@ class FavoriteProvider extends ChangeNotifier {
     return Provider.of<FavoriteProvider>(context, listen:listen);
   }
 }
-

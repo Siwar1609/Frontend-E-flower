@@ -25,13 +25,7 @@ class _FlowerDetailsState extends State<FlowerDetails> {
     currentBouquet = widget.bouquet;
   }
 
-  void _toggleFavorite() {
-    setState(() {
-      currentBouquet = currentBouquet.copyWith(
-        isFavorite: !currentBouquet.isFavorite,
-      );
-    });
-  }
+  
 
   void _navigateToCart() {
     final cart = Provider.of<CartProvider>(context, listen: false);
@@ -78,20 +72,7 @@ class _FlowerDetailsState extends State<FlowerDetails> {
                 ),
               ),
             ),
-            CircleAvatar(
-              backgroundColor: kDarkGreenColor,
-              radius: 20.0,
-              child: IconButton(
-                onPressed: _toggleFavorite,
-                icon: Icon(
-                  currentBouquet.isFavorite
-                      ? Icons.favorite_rounded
-                      : Icons.favorite_border_rounded,
-                  color: Colors.white,
-                  size: 24.0,
-                ),
-              ),
-            ),
+           
           ],
         ),
       ),

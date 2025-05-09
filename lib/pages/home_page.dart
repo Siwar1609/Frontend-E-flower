@@ -18,11 +18,29 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   int selected = 0;
   late FirestoreService _firestoreService;
+  final TextEditingController _searchController = TextEditingController();
+  String _searchQuery = '';
 
   @override
   void initState() {
     super.initState();
     _firestoreService = FirestoreService();
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  List<Bouquet> _filterBouquets(List<Bouquet> bouquets, String query) {
+    if (query.isEmpty) return bouquets;
+
+    return bouquets.where((bouquet) {
+      return bouquet.name.toLowerCase().contains(query) ||
+          bouquet.categorie.toLowerCase().contains(query);
+      // bouquet.description?.toLowerCase().contains(query) == true;
+    }).toList();
   }
 
   @override
@@ -54,6 +72,12 @@ class _HomeScreenState extends State<HomeScreen> {
                     ),
                   ),
                   TextField(
+                    controller: _searchController,
+                    onChanged: (value) {
+                      setState(() {
+                        _searchQuery = value.toLowerCase();
+                      });
+                    },
                     style: TextStyle(color: kDarkGreenColor),
                     cursorColor: kDarkGreenColor,
                     decoration: InputDecoration(
@@ -67,11 +91,16 @@ class _HomeScreenState extends State<HomeScreen> {
                         size: 26.0,
                       ),
                       suffixIcon: IconButton(
-                        icon: const Icon(Icons.mic),
+                        icon: const Icon(Icons.clear),
                         color: kDarkGreenColor,
                         iconSize: 26.0,
                         splashRadius: 20.0,
-                        onPressed: () {},
+                        onPressed: () {
+                          _searchController.clear();
+                          setState(() {
+                            _searchQuery = '';
+                          });
+                        },
                       ),
                       border: OutlineInputBorder(
                         borderSide: BorderSide(color: kGinColor),
@@ -94,7 +123,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       'Recommended',
                       'Wedding',
                       'Birthday',
-                      'Graduation'
+                      'Graduation',
                     ],
                     onTap: (index) {
                       setState(() {
@@ -118,33 +147,67 @@ class _HomeScreenState extends State<HomeScreen> {
                     return const Center(child: CircularProgressIndicator());
                   }
 
-                  final bouquets = snapshot.data!;
-                  
+                  final allBouquets = snapshot.data!;
+                  final filteredBouquets = _filterBouquets(
+                    allBouquets,
+                    _searchQuery,
+                  );
+
+                  if (_searchQuery.isNotEmpty && filteredBouquets.isEmpty) {
+                    return Center(
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(Icons.search_off, size: 50, color: kGreyColor),
+                          SizedBox(height: 16),
+                          Text(
+                            'No bouquets found',
+                            style: TextStyle(
+                              color: kDarkGreenColor,
+                              fontSize: 18,
+                            ),
+                          ),
+                        ],
+                      ),
+                    );
+                  }
+
                   // Filtres selon les critères
-                  final recommended = bouquets
-                      .where((b) => b.stars > 4.3)
-                      .toList();
-                  
-                  final highlyRated = bouquets
-                      .where((b) => b.stars > 4.5)
-                      .toList();
-                  
-                  final wedding = bouquets
-                      .where((b) => b.categorie.toLowerCase() == 'wedding')
-                      .toList();
-                  
-                  final birthday = bouquets
-                      .where((b) => b.categorie.toLowerCase() == 'birthday')
-                      .toList();
-                  
-                  final graduation = bouquets
-                      .where((b) => b.categorie.toLowerCase() == 'graduation')
-                      .toList();
+                  final recommended = _filterBouquets(
+                    allBouquets.where((b) => b.stars > 4.3).toList(),
+                    _searchQuery,
+                  );
+
+                  final highlyRated = _filterBouquets(
+                    allBouquets.where((b) => b.stars > 4.5).toList(),
+                    _searchQuery,
+                  );
+
+                  final wedding = _filterBouquets(
+                    allBouquets
+                        .where((b) => b.categorie.toLowerCase() == 'wedding')
+                        .toList(),
+                    _searchQuery,
+                  );
+
+                  final birthday = _filterBouquets(
+                    allBouquets
+                        .where((b) => b.categorie.toLowerCase() == 'birthday')
+                        .toList(),
+                    _searchQuery,
+                  );
+
+                  final graduation = _filterBouquets(
+                    allBouquets
+                        .where((b) => b.categorie.toLowerCase() == 'graduation')
+                        .toList(),
+                    _searchQuery,
+                  );
 
                   // Sélection des bouquets selon l'onglet choisi
                   List<Bouquet> selectedBouquets = [];
                   String sectionTitle = '';
-                  
+
                   switch (selected) {
                     case 0: // Recommended
                       selectedBouquets = recommended;
@@ -175,7 +238,10 @@ class _HomeScreenState extends State<HomeScreen> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Padding(
-                              padding: const EdgeInsets.only(top: 20.0, bottom: 16.0),
+                              padding: const EdgeInsets.only(
+                                top: 20.0,
+                                bottom: 16.0,
+                              ),
                               child: Text(
                                 sectionTitle,
                                 style: TextStyle(
@@ -202,11 +268,15 @@ class _HomeScreenState extends State<HomeScreen> {
                                     final bouquet = selectedBouquets[index];
                                     return BouquetCard(
                                       bouquet: bouquet,
+                                      heroTag: 'bouquet-${bouquet.id}',
                                       onTap: () {
                                         Navigator.push(
                                           context,
                                           MaterialPageRoute(
-                                            builder: (context) => FlowerDetails(bouquet: bouquet),
+                                            builder:
+                                                (context) => FlowerDetails(
+                                                  bouquet: bouquet,
+                                                ),
                                           ),
                                         );
                                       },
@@ -216,7 +286,10 @@ class _HomeScreenState extends State<HomeScreen> {
                               ),
                             ),
                             Padding(
-                              padding: const EdgeInsets.only(top: 20.0, bottom: 16.0),
+                              padding: const EdgeInsets.only(
+                                top: 20.0,
+                                bottom: 16.0,
+                              ),
                               child: Text(
                                 'Top Picks',
                                 style: TextStyle(
@@ -234,12 +307,35 @@ class _HomeScreenState extends State<HomeScreen> {
                                 scrollDirection: Axis.horizontal,
                                 itemBuilder: (context, index) {
                                   final bouquet = highlyRated[index];
-                                  return RecentlyViewedCard(
-                                    plantName: bouquet.name,
-                                    plantInfo: "${bouquet.categorie} • ${bouquet.height}",
-                                    image: bouquet.assetImagePath != null 
-                                        ? AssetImage(bouquet.assetImagePath!)
-                                        : const AssetImage('assets/placeholder.png'),
+                                  return Hero(
+                                    tag: 'top-pick-${bouquet.id}',
+                                    child: Material(
+                                      type: MaterialType.transparency,
+                                      child: RecentlyViewedCard(
+                                        plantName: bouquet.name,
+                                        plantInfo:
+                                            "${bouquet.categorie} • ${bouquet.height}",
+                                        image:
+                                            bouquet.assetImagePath != null
+                                                ? AssetImage(
+                                                  bouquet.assetImagePath!,
+                                                )
+                                                : const AssetImage(
+                                                  'assets/placeholder.png',
+                                                ),
+                                        onTap: () {
+                                          Navigator.push(
+                                            context,
+                                            MaterialPageRoute(
+                                              builder:
+                                                  (context) => FlowerDetails(
+                                                    bouquet: bouquet,
+                                                  ),
+                                            ),
+                                          );
+                                        },
+                                      ),
+                                    ),
                                   );
                                 },
                                 separatorBuilder: (context, index) {
@@ -267,52 +363,50 @@ class RecentlyViewedCard extends StatelessWidget {
     required this.plantName,
     required this.plantInfo,
     required this.image,
+    required this.onTap, // Ajoutez ce paramètre
     super.key,
   });
 
   final String plantName;
   final String plantInfo;
   final ImageProvider<Object> image;
+  final VoidCallback onTap; // Ajoutez cette propriété
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Container(
-          width: 60.0,
-          height: 60.0,
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            image: DecorationImage(
-              image: image,
-              fit: BoxFit.cover,
+    return GestureDetector(
+      // Enveloppez avec GestureDetector
+      onTap: onTap,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: 60.0,
+            height: 60.0,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              image: DecorationImage(image: image, fit: BoxFit.cover),
+              borderRadius: BorderRadius.circular(10.0),
             ),
-            borderRadius: BorderRadius.circular(10.0),
           ),
-        ),
-        const SizedBox(width: 24.0),
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-          children: [
-            Text(
-              plantName,
-              style: GoogleFonts.poppins(
-                color: kDarkGreenColor,
-                fontSize: 16.0,
-                fontWeight: FontWeight.w500,
+          const SizedBox(width: 24.0),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+            children: [
+              Text(
+                plantName,
+                style: GoogleFonts.poppins(
+                  color: kDarkGreenColor,
+                  fontSize: 16.0,
+                  fontWeight: FontWeight.w500,
+                ),
               ),
-            ),
-            Text(
-              plantInfo,
-              style: GoogleFonts.poppins(
-                color: kGreyColor,
-              ),
-            )
-          ],
-        ),
-      ],
+              Text(plantInfo, style: GoogleFonts.poppins(color: kGreyColor)),
+            ],
+          ),
+        ],
+      ),
     );
   }
 }

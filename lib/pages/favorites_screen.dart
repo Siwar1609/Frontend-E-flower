@@ -13,30 +13,25 @@ class FavoriteScreen extends StatefulWidget {
 }
 
 class _FavouriteState extends State<FavoriteScreen> {
-  
-   @override
+  @override
   void initState() {
     super.initState();
 
     // Charger les favoris de l'utilisateur connecté
     Future.delayed(Duration.zero, () {
-
       final provider = FavoriteProvider.of(context, listen: false);
-      final userId = FirebaseAuth.instance.currentUser!.uid; 
-      provider.loadFavorites(userId); 
-      
+      final userId = FirebaseAuth.instance.currentUser!.uid;
+      provider.loadFavorites(userId);
     });
   }
 
   Widget build(BuildContext context) {
-
-    final provider = FavoriteProvider.of(context, listen: false);
-    final finalList = provider.favorites;
-
+    final provider = FavoriteProvider.of(context, listen: true);
+  final finalList = provider.favorites;
     return Scaffold(
       backgroundColor: const Color.fromARGB(11, 212, 208, 208),
       appBar: AppBar(
-        backgroundColor: Colors  .white,
+        backgroundColor: Colors.white,
         title: const Text(
           "Favourite",
           style: TextStyle(fontWeight: FontWeight.bold),
@@ -104,7 +99,7 @@ class _FavouriteState extends State<FavoriteScreen> {
                                 ),
                                 SizedBox(height: 10),
                                 Text(
-                                  "\$ ${favoriteItems.price}",
+                                  "\ ${favoriteItems.price} DT",
                                   style: TextStyle(
                                     fontWeight: FontWeight.bold,
                                     color: Colors.black,
@@ -119,16 +114,31 @@ class _FavouriteState extends State<FavoriteScreen> {
                     ),
                     //for delete button
                     Positioned(
-                      top:50,
+                      top: 50,
                       right: 35,
                       child: GestureDetector(
-                          onTap: () {
-                            finalList.removeAt(index);
-                            setState(() {
-                              
-                            });
-                          },
-                          child: Icon(Icons.delete,color:Colors.red),
+                        onTap: () async {
+                          try {
+                            final userId =
+                                FirebaseAuth.instance.currentUser!.uid;
+                            await FavoriteProvider.of(
+                              context,
+                              listen: false,
+                            ).removeFavorite(favoriteItems, userId);
+
+                            // Optionnel: Afficher un message de succès
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(content: Text("Supprimé des favoris")),
+                            );
+                          } catch (e) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text("Erreur: ${e.toString()}"),
+                              ),
+                            );
+                          }
+                        },
+                        child: Icon(Icons.delete, color: Colors.red),
                       ),
                     ),
                   ],
@@ -140,44 +150,4 @@ class _FavouriteState extends State<FavoriteScreen> {
       ),
     );
   }
-} 
-
-
-
-
-// class FavoriteScreen extends StatelessWidget {
-//   const FavoriteScreen({Key? key}) : super(key: key);
-
-//   @override
-//   Widget build(BuildContext context) {
-//     final provider = Provider.of<FavoriteProvider>(context);
-//     final favorites = provider.favorites;
-
-//     return Scaffold(
-//       appBar: AppBar(
-//         title: const Text('Favorites'),
-//       ),
-//       body: favorites.isEmpty
-//           ? const Center(child: Text('No favorites yet'))
-//           : GridView.builder(
-//               padding: const EdgeInsets.all(16),
-//               gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-//                 crossAxisCount: 2,
-//                 crossAxisSpacing: 16,
-//                 mainAxisSpacing: 16,
-//                 childAspectRatio: 0.7,
-//               ),
-//               itemCount: favorites.length,
-//               itemBuilder: (context, index) {
-//                 final bouquet = favorites[index];
-//                 return BouquetCard(
-//                   bouquet: bouquet,
-//                   onTap: () {
-//                     // Navigate to details
-//                   },
-//                 );
-//               },
-//             ),
-//     );
-//   }
-// }
+}
